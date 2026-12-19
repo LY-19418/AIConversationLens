@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Conversation Lens · M1 静态预览</title>
+<style>
+  :root{
+    --brand-50:#F2F5FF;--brand-100:#E3EAFF;--brand-200:#C7D3FF;--brand-500:#4C6EF5;--brand-600:#3B5BDB;--brand-700:#2F49B0;
+    --ink-900:#0F172A;--ink-800:#1E293B;--ink-700:#334155;--ink-600:#475569;--ink-500:#64748B;--ink-400:#94A3B8;
+    --line-300:#CBD5E1;--line-200:#E2E8F0;--line-100:#EEF2F6;--surface-50:#F8FAFC;--surface-100:#F1F5F9;
+    --warning-600:#B45309;--warning-50:#FEF4E6;--danger-600:#C92A2A;--danger-50:#FDECEC;--manual-600:#6741D9;--manual-50:#F3EEFF;
+    --success-600:#0E7C5A;--success-50:#E8F6F0;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.06);--shadow-lg:0 12px 32px rgba(15,23,42,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-50);color:var(--ink-900);
+    font:400 14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:24px;line-height:32px;margin:0 0 8px;font-weight:600}
+  h2{font-size:16px;line-height:24px;margin:40px 0 8px;font-weight:600}
+  p.note{color:var(--ink-600);font-size:13px;margin:0 0 16px}
+  code{font-family:"Cascadia Code",Consolas,monospace;font-size:12px;background:var(--surface-100);padding:1px 5px;border-radius:4px}
+  .frame{background:#fff;border:1px solid var(--line-200);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .frame-bar{height:44px;display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid var(--line-200);font-size:12px;color:var(--ink-600)}
+  .logo{font-weight:600;color:var(--brand-700);margin-right:6px}
+  .status{margin-left:auto;color:var(--success-600)}
+  .cols{display:grid;grid-template-columns:248px 360px 1fr;min-height:430px}
+  .col{border-right:1px solid var(--line-200);min-width:0}
+  .col:last-child{border-right:0}
+  .col-head{padding:10px 12px;border-bottom:1px solid var(--line-100);font-size:12px;color:var(--ink-500);display:flex;justify-content:space-between}
+  .tree{padding:6px}
+  .node{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:6px;font-size:13px;color:var(--ink-700)}
+  .node small{margin-left:auto;color:var(--ink-500);font-size:11px}
+  .node.sel{background:var(--brand-50);color:var(--brand-700);font-weight:600;box-shadow:inset 3px 0 0 var(--brand-600)}
+  .node.d1{padding-left:22px}.node.d2{padding-left:38px}
+  .node.dim{color:var(--ink-500)}
+  .divider{height:1px;background:var(--line-100);margin:8px 4px}
+  .list-head{padding:10px 12px;border-bottom:1px solid var(--line-100)}
+  .crumb{font-size:11px;color:var(--ink-500)}
+  .list-title{font-size:14px;font-weight:600}
+  .search{margin-top:8px;height:28px;border:1px solid var(--line-300);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:12px;color:var(--ink-500)}
+  .row{padding:10px 12px;border-bottom:1px solid var(--line-100)}
+  .row.sel{background:var(--brand-50);box-shadow:inset 2px 0 0 var(--brand-600)}
+  .row b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{font-size:11px;color:var(--ink-500);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum{font-size:11px;color:var(--ink-600);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .summary{font-size:12px;line-height:1.7;color:var(--ink-600);margin:2px 0 4px;max-width:760px}
+  .occ{border-top:1px solid var(--line-100);margin:6px 0 12px}
+  .occ-row{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-bottom:1px solid var(--line-100);font-size:11px}
+  .occ-row.on{background:var(--brand-50);box-shadow:inset 3px 0 0 var(--brand-600)}
+  .occ-row b{font-size:12px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .occ-row .m{color:var(--ink-500);font-size:10px;margin-top:1px}
+  .merged{background:var(--surface-100);color:var(--ink-600);border-radius:4px;padding:0 5px;font-size:10px;line-height:18px;white-space:nowrap}
+  .pbadge{display:inline-block;font-size:10px;line-height:16px;padding:0 5px;border:1px solid var(--line-200);border-radius:4px;background:var(--surface-100);color:var(--ink-700);white-space:nowrap;font-weight:500}
+  .pbadge::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ink-500);margin-right:4px;vertical-align:1px}
+  .pbadge.compact{font-size:9px;line-height:14px;padding:0 4px}
+  .repbar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-600);background:var(--surface-50);border-top:1px solid var(--line-100);border-bottom:1px solid var(--line-100);padding:5px 8px;margin:12px 0 10px}
+  .menu{background:#fff;border:1px solid var(--line-200);border-radius:8px;box-shadow:var(--shadow-lg);padding:4px;width:200px;font-size:12px}
+  .menu div{padding:6px 8px;border-radius:4px;color:var(--ink-800)}
+  .menu div:hover{background:var(--surface-50)}
+  .menu .danger{color:var(--danger-600)}
+  .dialog{width:560px;max-width:100%;background:#fff;border:1px solid var(--line-200);border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .dialog-h{padding:16px 24px 0;font-size:17px;font-weight:600}
+  .dialog-b{padding:10px 24px 0}
+  .dialog-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid var(--line-100);margin-top:14px}
+  .cand{display:flex;gap:8px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--line-100);font-size:12px;border-radius:4px}
+  .cand.on{background:var(--brand-50);box-shadow:inset 3px 0 0 var(--brand-600)}
+  .radio{width:14px;height:14px;border:1px solid var(--line-300);border-radius:50%;flex:none;margin-top:3px;background:#fff}
+  .radio.on{border:4px solid var(--brand-600)}
+  .undo{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line-200);border-radius:8px;box-shadow:var(--shadow-lg);padding:12px 14px;max-width:560px}
+  .undo .txt{font-size:12px;color:var(--ink-800);flex:1;min-width:0}
+  .undo .bar{height:2px;background:var(--brand-100);margin-top:7px;border-radius:2px}
+  .undo .bar i{display:block;height:2px;width:58%;background:var(--brand-600);border-radius:2px}
+  .kebab{color:var(--ink-500);font-size:14px;line-height:18px}
+  .badge{display:inline-block;font-size:10px;line-height:18px;padding:0 6px;border-radius:4px;margin-left:6px;vertical-align:1px}
+  .b-warn{background:var(--warning-50);color:var(--warning-600)}
+  .b-dang{background:var(--danger-50);color:var(--danger-600)}
+  .b-man{background:var(--manual-50);color:var(--manual-600)}
+  .prev{padding:14px 20px;min-width:0}
+  .prev h3{font-size:17px;line-height:26px;margin:2px 0 4px;font-weight:600}
+  .prev .meta{font-size:11px}
+  .actions{margin:10px 0 12px;display:flex;gap:8px}
+  .btn{font-size:12px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line-300);background:#fff;color:var(--ink-800);display:inline-flex;align-items:center}
+  .btn.pri{background:var(--brand-600);border-color:var(--brand-600);color:#fff}
+  .chips{display:flex;gap:6px;margin:4px 0 14px}
+  .chip{font-size:10px;line-height:16px;border:1px solid var(--line-200);border-radius:8px;padding:4px 8px;color:var(--ink-600)}
+  .chip.on{border-color:var(--brand-600);background:var(--brand-50);color:var(--brand-700)}
+  .sec{font-size:12px;font-weight:600;margin:14px 0 6px}
+  .quote{background:var(--surface-50);border-left:3px solid var(--brand-200);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--ink-700)}
+  .prose{font-size:12px;line-height:1.9;color:var(--ink-800)}
+  .code{background:#F6F8FA;border:1px solid var(--line-200);border-radius:6px;margin-top:8px;overflow:hidden}
+  .code .bar{height:26px;background:var(--surface-100);border-bottom:1px solid var(--line-200);font-size:10px;color:var(--ink-500);display:flex;align-items:center;padding:0 10px}
+  .code pre{margin:0;padding:8px 10px;font:11px/1.7 Consolas,monospace;color:var(--ink-800);white-space:pre;overflow:auto}
+  .fade{height:26px;background:linear-gradient(transparent,#fff);margin-top:-26px;position:relative}
+  .link{color:var(--brand-700);font-size:12px;margin-top:8px}
+  .compact{grid-template-columns:48px 300px 1fr}
+  .rail{border-right:1px solid var(--line-200);padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ico{width:32px;height:32px;border-radius:6px;background:var(--surface-100);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink-600)}
+  .ico.on{background:var(--brand-50);color:var(--brand-700)}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .sw{border:1px solid var(--line-200);border-radius:8px;overflow:hidden;background:#fff}
+  .sw i{display:block;height:44px}
+  .sw span{display:block;padding:6px 8px;font-size:10px;color:var(--ink-600)}
+  .type div{border-bottom:1px solid var(--line-100);padding:8px 0}
+  .popups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .pop{background:#fff;border:1px solid var(--line-200);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)}
+  .pop .t{font-size:13px;font-weight:600}
+  .pop .s{font-size:11px;color:var(--ink-500);margin:2px 0 10px}
+  .pop .btn{width:100%;justify-content:center}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+  .ok{background:var(--success-600)}.no{background:var(--danger-600)}.wr{background:var(--warning-600)}
+  .foot{color:var(--ink-500);font-size:11px;margin-top:8px}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}.col{border-right:0;border-bottom:1px solid var(--line-200)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI Conversation Lens · M1 静态预览</h1>
+  <p class="note">仅看布局、层级与色板；无脚本、无外链。v1.3.0 新增：讨论记录平台徽标、行内「并入其他问题」、移出后的 5 秒撤销提示、RelinkDialog；规格以 <code>docs/04-UIUX-设计与交互规格.md</code> 为准。</p>
+
+  <h2>W-01 三栏工作台（≥1440）</h2>
+  <div class="frame">
+    <div class="frame-bar"><span class="logo">◉ Lens</span><span>问题索引</span><span>原始记录</span><span>设置</span><span class="status">● 已连接 · 已同步 10:12</span><span>?</span></div>
+    <div class="cols">
+      <div class="col">
+        <div class="col-head"><span>目录</span><span>＋</span></div>
+        <div class="tree">
+          <div class="node">▾ 全部问题 <small>312</small></div>
+          <div class="node">▾ 编程开发 <small>148</small></div>
+          <div class="node d1">▾ Go 开发 <small>96</small></div>
+          <div class="node d2 sel">Gin <small>42</small></div>
+          <div class="node d2">GORM <small>18</small></div>
+          <div class="node d1">▸ AI Agent <small>31</small></div>
+          <div class="node">▸ 数据库 <small>44</small></div>
+          <div class="node">▸ 项目开发 <small>29</small></div>
+          <div class="divider"></div>
+          <div class="node dim">▣ 未分类 <small>9</small></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="list-head">
+          <div class="crumb">编程开发 / Go 开发</div>
+          <div class="list-title">Go 开发 <span style="font-weight:400;color:var(--ink-500);font-size:11px">12 个</span></div>
+          <div class="search">⌕ 搜索标题或关键词</div>
+        </div>
+        <div class="row sel"><b>Gin 中间件 Next 与 Abort 的执行差异</b><div class="sum">对比两者对后续处理器的控制方式，Next 继续执行，Abort 立即终止。</div><div class="meta">DeepSeek · 12-01 · 讨论 2 次</div></div>
+        <div class="row"><b>GORM 关联查询的预加载写法</b><div class="sum">讲清 Preload 与 Joins 的差别，以及嵌套关联时的写法。</div><div class="meta">DeepSeek · 11-28 · 讨论 1 次</div></div>
+        <div class="row"><b>Redis Stream 消费者组与 ACK 机制</b><span class="badge b-warn">回答不完整</span><div class="sum">消费者组如何分配消息，ACK 与 Pending 列表的关系。</div><div class="meta">DeepSeek · 11-27 · 讨论 1 次</div></div>
+        <div class="row"><b>Gin 权限中间件的 JWT 校验顺序</b><div class="sum">鉴权中间件应放在路由组前还是后，以及失败时的中断方式。</div><div class="meta">DeepSeek · 11-20 · 讨论 3 次</div></div>
+      </div>
+      <div class="col prev">
+        <div class="crumb">编程开发 / Go 开发 / Gin</div>
+        <h3>Gin 中间件 Next 与 Abort 的执行差异 <span class="badge b-man">人工</span></h3>
+        <div class="summary">对比 Next 与 Abort 对中间件链的控制方式：Next 继续执行后续处理器，Abort 立即终止并写入响应状态码。</div>
+        <div class="meta">DeepSeek · 首次 11-20 · 最近 12-01 · 讨论 2 次</div>
+        <div class="actions"><span class="btn">↗ 打开原会话</span><span class="btn">⧉ 复制链接</span><span class="btn">⋯</span></div>
+        <div class="sec">讨论记录 2 <span style="float:right;font-weight:400;color:var(--ink-500);font-size:10px">按时间倒序</span></div>
+        <div class="occ">
+          <div class="occ-row on"><div style="flex:1"><b>Gin 学习</b><div class="m"><span class="pbadge">DeepSeek</span> · 2026-12-01 21:30</div></div><span class="merged">⇄ 已归并</span><span class="kebab">⋯</span></div>
+          <div class="occ-row"><div style="flex:1"><b>中间件笔记</b><div class="m"><span class="pbadge">DeepSeek</span> · 2026-11-20 09:03</div></div><span class="kebab">⋯</span></div>
+        </div>
+        <div class="repbar">代表回答 <span class="pbadge compact">DeepSeek</span> · 会话「Gin 学习」</div>
+        <div class="sec">原始提问</div>
+        <div class="quote">Gin 中间件里 Next 和 Abort 有什么区别？</div>
+        <div class="sec">AI 回答 <span style="float:right;font-weight:400;color:var(--ink-500);font-size:10px">842 字 · 复制</span></div>
+        <div class="prose">Next 会继续执行后续处理器，Abort 会阻止后续处理器执行。两者都只影响当前请求的处理链，不会中断已经写入的响应。</div>
+        <div class="code"><div class="bar">go</div><pre>func Auth() gin.HandlerFunc {
+    return func(c *gin.Context) {
+        if !valid(c) { c.Abort() }
+        c.Next()
+    }
+}</pre></div>
+        <div class="fade"></div>
+        <div class="link">展开全文（约 2,400 字）</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>v1.3：多平台讨论、并入菜单与撤销移出</h2>
+  <p class="note">多平台行用构造的 doubao 数据展示（AC-37）；M1 真实采集只有 DeepSeek，徽标照常显示，不写“暂无多平台数据”。</p>
+
+  <div class="frame" style="max-width:760px">
+    <div style="padding:14px 16px">
+      <div class="sec">讨论记录 2 <span style="float:right;font-weight:400;color:var(--ink-500);font-size:10px">按时间倒序</span></div>
+      <div class="occ" style="margin:4px 0 8px">
+        <div class="occ-row on"><div style="flex:1"><b>Gin 学习</b><div class="m"><span class="pbadge">DeepSeek</span> · 2026-12-01 21:30</div></div><span class="merged">⇄ 已归并</span><span class="kebab">⋯</span></div>
+        <div class="occ-row"><div style="flex:1"><b>中间件随手记</b><div class="m"><span class="pbadge">豆包</span> · 2026-11-28 10:12</div></div><span class="kebab">⋯</span></div>
+      </div>
+      <div class="repbar" style="margin-top:0">代表回答 <span class="pbadge compact">豆包</span> · 会话「中间件随手记」</div>
+      <div class="note" style="margin:0">不同平台的答案逐条展示，不拼接、不合并；切换行只替换这一条的提问与回答。</div>
+    </div>
+  </div>
+
+  <h2>讨论记录行内菜单（⋯）</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+    <div class="frame" style="flex:1;min-width:320px;max-width:520px">
+      <div class="occ" style="margin:8px">
+        <div class="occ-row on"><div style="flex:1"><b>Gin 学习</b><div class="m"><span class="pbadge">DeepSeek</span> · 2026-12-01 21:30</div></div><span class="merged">⇄ 已归并</span><span class="kebab">⋯</span></div>
+        <div class="occ-row"><div style="flex:1"><b>中间件笔记</b><div class="m"><span class="pbadge">DeepSeek</span> · 2026-11-20 09:03</div></div><span class="kebab">⋯</span></div>
+      </div>
+    </div>
+    <div class="menu">
+      <div>移出该问题</div>
+      <div>并入其他问题</div>
+    </div>
+  </div>
+  <p class="note">讨论记录行内只有这两项；改标题、改分类、删除索引在问题级菜单，不在这里。</p>
+
+  <h2>移出后的撤销提示（5 秒）</h2>
+  <div class="undo">
+    <span style="color:var(--success-600);font-size:14px">✓</span>
+    <div class="txt">已移出《Gin 中间件 Next 与 Abort 的执行差异》，将作为新问题
+      <div class="bar"><i></i></div>
+    </div>
+    <span class="btn">查看</span><span class="btn" style="color:var(--brand-700);font-weight:500;border-color:var(--brand-200)">撤销</span>
+  </div>
+  <p class="note">5 秒后提示与「撤销」入口一起消失；这是前端时间窗，不是后端限制。之后仍可在新问题里用「并入其他问题」把讨论并回原问题。</p>
+
+  <h2>并入其他问题弹窗（C-45）</h2>
+  <div class="dialog">
+    <div class="dialog-h">把这条讨论并入其他问题</div>
+    <div class="dialog-b">
+      <div style="font-size:12px;color:var(--ink-700)">讨论：Gin 学习 <span class="pbadge">DeepSeek</span> · 2026-12-01 21:30</div>
+      <div style="font-size:12px;color:var(--ink-600);line-height:1.7;margin-top:4px">只改变归属，不合并答案；目标问题的标题、摘要和目录保持不变，也不会追加这条讨论所在的目录。</div>
+      <div class="search" style="margin-top:10px">⌕ 搜索问题标题</div>
+      <div style="margin-top:8px;border-top:1px solid var(--line-100)">
+        <div class="cand"><span class="radio"></span><div><b style="font-size:12px;font-weight:500">Gin 中间件的执行顺序</b><div class="m" style="font-size:10px;color:var(--ink-500);margin-top:1px">3 条讨论 · 最近 2026-12-01 18:20 · <span class="pbadge">DeepSeek</span> <span class="pbadge">豆包</span></div></div></div>
+        <div class="cand on"><span class="radio on"></span><div><b style="font-size:12px;font-weight:500">Gin 中间件 Next 与 Abort 的区别</b><div class="m" style="font-size:10px;color:var(--ink-500);margin-top:1px">1 条讨论 · 最近 2026-11-28 10:12 · <span class="pbadge">DeepSeek</span></div></div></div>
+      </div>
+    </div>
+    <div class="dialog-f"><span class="btn">取消</span><span class="btn pri">并入</span></div>
+  </div>
+
+  <h2>1024–1279 紧凑态：目录收为 48px 轨道</h2>
+  <div class="frame">
+    <div class="frame-bar"><span class="logo">◉ Lens</span><span>问题索引</span><span class="status">● 已连接</span></div>
+    <div class="cols compact">
+      <div class="rail"><div class="ico on">☰</div><div class="ico">▣</div><div class="ico" style="margin-top:auto">⚙</div></div>
+      <div class="col"><div class="col-head"><span>Go 开发</span><span>12 个</span></div>
+        <div class="row sel"><b>Gin 中间件 Next 与 Abort 的执行差异</b><div class="sum">对比两者对后续处理器的控制方式。</div><div class="meta">DeepSeek · 12-01</div></div>
+        <div class="row"><b>GORM 关联查询的预加载写法</b><div class="sum">Preload 与 Joins 的差别。</div><div class="meta">DeepSeek · 11-28</div></div>
+      </div>
+      <div class="col prev"><div class="crumb">Go 开发 / Gin</div><h3>Gin 中间件 Next 与 Abort 的执行差异</h3><div class="summary">对比两者对后续处理器的控制方式。</div><div class="meta">DeepSeek · 讨论 2 次</div><div class="actions"><span class="btn">↗ 打开</span><span class="btn">⋯</span></div><div class="prose">预览区保持可读宽度；代码块横向滚动，不折行。</div></div>
+    </div>
+  </div>
+
+  <h2>问题行解剖</h2>
+  <div class="frame" style="max-width:420px">
+    <div class="row sel"><b>Gin 中间件 Next 与 Abort 的执行差异</b><div class="sum">对比两者对后续处理器的控制方式，Next 继续执行，Abort 立即终止。</div><div class="meta">DeepSeek · 12-01 · 讨论 2 次 · Gin</div></div>
+    <div class="row"><b>Redis Stream 消费者组与 ACK 机制</b><span class="badge b-warn">回答不完整</span><div class="sum">消费者组如何分配消息，ACK 与 Pending 列表的关系。</div><div class="meta">DeepSeek · 11-27 · 讨论 1 次</div></div>
+  </div>
+
+  <h2>设置 · 数据与隐私（四能力）</h2>
+  <div class="frame" style="max-width:760px">
+    <div style="padding:14px 16px">
+      <div class="sec">采集与暂停</div>
+      <div class="sum">采集开关由浏览器扩展控制，本页不能直接开关。上次同步：2026-12-09 10:12</div>
+      <div style="margin-top:6px"><span class="btn">在扩展中暂停 / 恢复</span></div>
+      <div class="sum" style="margin-top:6px">扩展未安装或未开启？ <span style="color:var(--brand-700)">查看安装与开启步骤</span> · <span style="color:var(--brand-700)">打开 DeepSeek</span></div>
+      <div class="sec" style="margin-top:14px">外部模型处理</div>
+      <div class="sum">发送：会话标题 + 提问 + 回答（不含思考过程、图片、附件）</div>
+      <div class="sum">发给：{服务商名称}（{域名}）</div>
+      <div class="sum">用途：拆分、同题归并、标题与摘要、目录分类；训练以服务商条款为准</div>
+      <div class="sec" style="margin-top:14px">删除数据（不可恢复，不影响 DeepSeek 原平台内容）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><span class="btn">删除某个会话</span><span class="btn">删除 DeepSeek 全部数据</span><span class="btn">删除全部数据</span></div>
+    </div>
+  </div>
+
+  <h2>同步状态（顶栏 / 原始记录）</h2>
+  <div class="popups">
+    <div class="pop" style="max-width:340px">
+      <div class="t">同步状态</div>
+      <div class="s">最近同步　2026-12-10 10:12</div>
+      <div class="s">已同步 46 · 部分成功 1 · 失败 2 · 处理中 2</div>
+      <div class="s" style="color:var(--warning-600);margin-top:8px">⚠ 2 个会话同步失败</div>
+      <div class="s">请在 DeepSeek 页面通过扩展重新采集。</div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px">
+        <span class="btn">如何重新采集</span><span class="btn pri">⟳ 刷新状态</span>
+      </div>
+      <div class="s" style="margin-top:6px">上次刷新 10:12:30</div>
+    </div>
+    <div class="pop" style="max-width:340px">
+      <div class="t">刷新中…</div>
+      <div class="s">只重新读取状态，不会触发采集或同步。</div>
+      <div style="height:4px;background:var(--brand-100);border-radius:9px"><div style="width:52%;height:4px;background:var(--brand-600);border-radius:9px"></div></div>
+      <div class="s" style="margin-top:10px">最长 10 秒；超时保留上次状态。</div>
+    </div>
+  </div>
+
+  <h2>分类删除确认（父目录级联）</h2>
+  <div class="frame" style="max-width:500px">
+    <div style="padding:16px">
+      <div style="font-size:14px;font-weight:600">删除目录「编程开发」？</div>
+      <div class="sum" style="margin-top:6px">将删除 3 个子目录，影响 12 个问题。</div>
+      <div class="sum" style="margin-top:10px">问题、讨论记录、会话与原始聊天记录都不会删除。</div>
+      <div class="sum">仍属于其他目录的问题会保留其他分类；不再属于任何目录的问题会移到「未分类」。</div>
+      <div class="sum" style="margin-top:6px">此操作不可撤销。</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <span class="btn">取消</span>
+        <span class="btn" style="background:var(--danger-600);border-color:var(--danger-600);color:#fff">删除目录及子目录</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Popup 状态（340 宽）</h2>
+  <div class="popups">
+    <div class="pop"><div class="t">Gin 中间件与 GORM 关联查询</div><div class="s">● 已连接 · 已采集 120 条 · 3 分钟前</div><div class="btn pri">采集当前会话</div><div class="s" style="margin-top:8px">自动采集 ○　暂停采集 ○</div></div>
+    <div class="pop"><div class="t">正在采集…</div><div class="s">上传 40 / 120 条</div><div style="height:4px;background:var(--brand-100);border-radius:9px"><div style="width:33%;height:4px;background:var(--brand-600);border-radius:9px"></div></div><div class="s" style="margin-top:10px">关闭 Popup 不会中断任务。</div></div>
+    <div class="pop"><div class="t">已同步</div><div class="s"><span class="dot ok"></span>新增 5 条，已存在 115 条</div><div class="s">正在整理问题，通常需要几十秒。</div><div class="btn">打开问题索引</div></div>
+    <div class="pop"><div class="t">部分失败</div><div class="s"><span class="dot wr"></span>成功 35 条，失败 5 条</div><div class="btn">重试失败项</div></div>
+    <div class="pop"><div class="t">同步失败</div><div class="s"><span class="dot no"></span>连不上本地服务，请确认服务已启动。</div><div class="btn">重试</div></div>
+    <div class="pop"><div class="t">采集已暂停</div><div class="s"><span class="dot wr"></span>已入库内容仍可浏览。</div><div class="btn">恢复采集</div></div>
+  </div>
+
+  <h2>色板（实测对比度见规格 9.3）</h2>
+  <div class="swatches">
+    <div class="sw"><i style="background:#3B5BDB"></i><span>brand-600 #3B5BDB</span></div>
+    <div class="sw"><i style="background:#F2F5FF"></i><span>brand-50 #F2F5FF</span></div>
+    <div class="sw"><i style="background:#0F172A"></i><span>ink-900 #0F172A</span></div>
+    <div class="sw"><i style="background:#475569"></i><span>ink-600 #475569</span></div>
+    <div class="sw"><i style="background:#64748B"></i><span>ink-500 #64748B</span></div>
+    <div class="sw"><i style="background:#E2E8F0"></i><span>line-200 #E2E8F0</span></div>
+    <div class="sw"><i style="background:#FEF4E6;border-bottom:1px solid #F2CE9B"></i><span>warning #B45309 / #FEF4E6</span></div>
+    <div class="sw"><i style="background:#FDECEC"></i><span>danger #C92A2A / #FDECEC</span></div>
+    <div class="sw"><i style="background:#F3EEFF"></i><span>manual #6741D9 / #F3EEFF</span></div>
+  </div>
+
+  <h2>字号阶梯</h2>
+  <div class="type">
+    <div style="font:600 24px/32px inherit">24/32 · 引导页标题</div>
+    <div style="font:600 20px/28px inherit">20/28 · 预览标题</div>
+    <div style="font:600 16px/24px inherit">16/24 · 区块标题</div>
+    <div style="font:400 14px/24px inherit">14/24 · 回答正文，中文行高不低于 1.7</div>
+    <div style="font:400 13px/20px inherit">13/20 · 元信息与辅助说明</div>
+    <div style="font:400 12px/18px inherit">12/18 · 徽标、面包屑、时间</div>
+  </div>
+
+  <p class="foot">AI Conversation Lens · M1 · UI/UX 静态预览 v1.3.0 · 2026-12-10</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "conversation_count": 12,
+    "question_count": 87,
+    "processing_count": 2,
+    "needs_retry_count": 1,
+    "sync_pending_count": 0,
+    "sync_syncing_count": 0,
+    "sync_failed_count": 1,
+    "sync_partial_count": 2,
+    "incomplete_count": 3,
+    "uncategorized_count": 9,
+    "last_synced_at": "2026-12-16T22:41:08+08:00"
+  },
+  "request_id": "sample-req-a20-0001"
+}

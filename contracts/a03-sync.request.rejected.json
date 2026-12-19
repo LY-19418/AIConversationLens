@@ -1,0 +1,37 @@
+{
+  "client_version": "0.1.0",
+  "adapter_version": "ds-1.0.3",
+  "collected_at": "2026-12-15T09:40:00+08:00",
+  "conversation": {
+    "platform": "deepseek",
+    "platform_conversation_id": "sample-conv-0002",
+    "title": "构造样例：整批被拒绝",
+    "url": "https://chat.deepseek.com/a/chat/s/sample-conv-0002",
+    "is_deleted_on_platform": false
+  },
+  "messages": [
+    {
+      "client_index": 0,
+      "role": "user",
+      "content": "这条消息的平台 ID 也超过 191 字符，整批只有这一条，演示全 rejected（构造样例）。",
+      "content_format": "markdown",
+      "platform_message_id": "sample-too-long-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "message_time": "2026-12-15T09:39:00+08:00",
+      "collected_at": "2026-12-15T09:39:30+08:00",
+      "is_incomplete": false,
+      "dom_locator": {
+        "schema_version": 1,
+        "platform": "deepseek",
+        "adapter_version": "ds-1.0.3",
+        "message_index": 0,
+        "testid": "message-user",
+        "text_hash": "5555555555555555555555555555555555555555",
+        "collected_at": "2026-12-15T09:39:30+08:00"
+      }
+    }
+  ],
+  "options": {
+    "create_split_job": true,
+    "base_seq_no": -1
+  }
+}

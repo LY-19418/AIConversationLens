@@ -1,0 +1,84 @@
+{
+  "client_version": "0.1.0",
+  "adapter_version": "ds-1.0.3",
+  "collected_at": "2026-12-15T09:30:00+08:00",
+  "conversation": {
+    "platform": "deepseek",
+    "platform_conversation_id": "sample-conv-0001",
+    "title": "Gin 中间件与 GORM 关联查询（构造样例）",
+    "url": "https://chat.deepseek.com/a/chat/s/sample-conv-0001",
+    "is_deleted_on_platform": false
+  },
+  "messages": [
+    {
+      "client_index": 0,
+      "role": "user",
+      "content": "Gin 中间件里 Next 和 Abort 有什么区别？",
+      "content_format": "markdown",
+      "platform_message_id": "sample-msg-1001",
+      "message_time": "2026-11-20T09:00:00+08:00",
+      "collected_at": "2026-12-15T09:29:50+08:00",
+      "is_incomplete": false,
+      "dom_locator": {
+        "schema_version": 1,
+        "platform": "deepseek",
+        "adapter_version": "ds-1.0.3",
+        "message_index": 0,
+        "platform_message_id": "sample-msg-1001",
+        "css_path": "div.chat-list > div:nth-child(1)",
+        "testid": "message-user",
+        "text_hash": "0000000000000000000000000000000000000000",
+        "scroll_container": "div[data-testid=chat-scroll]",
+        "collected_at": "2026-12-15T09:29:50+08:00"
+      }
+    },
+    {
+      "client_index": 1,
+      "role": "assistant",
+      "content": "Next 会继续执行后续处理器，Abort 会立即终止当前链并写入状态码，后面的处理器不再执行。",
+      "content_format": "markdown",
+      "platform_message_id": "sample-msg-1002",
+      "message_time": "2026-11-20T09:00:30+08:00",
+      "collected_at": "2026-12-15T09:29:51+08:00",
+      "is_incomplete": false,
+      "dom_locator": {
+        "schema_version": 1,
+        "platform": "deepseek",
+        "adapter_version": "ds-1.0.3",
+        "message_index": 1,
+        "platform_message_id": "sample-msg-1002",
+        "css_path": "div.chat-list > div:nth-child(2)",
+        "testid": "message-assistant",
+        "text_hash": "1111111111111111111111111111111111111111",
+        "scroll_container": "div[data-testid=chat-scroll]",
+        "collected_at": "2026-12-15T09:29:51+08:00"
+      }
+    },
+    {
+      "client_index": 2,
+      "role": "user",
+      "content": "那在错误处理中间件里应该用哪个？",
+      "content_format": "markdown",
+      "platform_message_id": "sample-msg-1003",
+      "message_time": "2026-11-20T09:02:00+08:00",
+      "collected_at": "2026-12-15T09:29:52+08:00",
+      "is_incomplete": false,
+      "dom_locator": {
+        "schema_version": 1,
+        "platform": "deepseek",
+        "adapter_version": "ds-1.0.3",
+        "message_index": 2,
+        "platform_message_id": "sample-msg-1003",
+        "css_path": "div.chat-list > div:nth-child(3)",
+        "testid": "message-user",
+        "text_hash": "2222222222222222222222222222222222222222",
+        "scroll_container": "div[data-testid=chat-scroll]",
+        "collected_at": "2026-12-15T09:29:52+08:00"
+      }
+    }
+  ],
+  "options": {
+    "create_split_job": true,
+    "base_seq_no": -1
+  }
+}

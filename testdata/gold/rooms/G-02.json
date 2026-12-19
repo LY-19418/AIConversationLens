@@ -1,0 +1,204 @@
+{
+  "schema_version": "gold-room-0.1",
+  "source": "synthetic",
+  "conversation_id": "G-02",
+  "conversation_title": "MySQL 索引失效排查（构造会话）",
+  "shape": "single-topic-error-followup",
+  "platform": "deepseek",
+  "platform_conversation_id": "gold-G-02",
+  "url": "https://chat.deepseek.com/a/chat/s/gold-G-02",
+  "language_mix": "zh-en",
+  "tags": ["单主题", "报错追问", "编辑示例"],
+  "messages": [
+    {
+      "seq_no": 0,
+      "role": "user",
+      "content": "MySQL 明明建了索引，查询还是全表扫描。字段是 varchar，但我传的是数字，这会有影响吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m000",
+      "message_time": "2026-11-03T10:00:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 1,
+      "role": "assistant",
+      "content": "会。`WHERE phone = 12345678901` 时，MySQL 把 varchar 列隐式转成数字再比较，索引顺序被打断，只能全表扫描。改成字符串字面量就能命中索引。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m001",
+      "message_time": "2026-11-03T10:00:35+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 2,
+      "role": "user",
+      "content": "除了隐式转换，还有哪些写法会让索引直接失效？",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m002",
+      "message_time": "2026-11-03T10:02:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 3,
+      "role": "assistant",
+      "content": "常见有四类：列上套函数（`DATE(created_at)`）、前导通配（`LIKE '%abc'`）、OR 连接未建索引的列、联合索引不满足最左前缀。前两类最容易在业务代码里出现。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m003",
+      "message_time": "2026-11-03T10:02:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 4,
+      "role": "user",
+      "content": "那 EXPLAIN 里的 type=ALL 是不是一定有问题？索引明明建了。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m004",
+      "message_time": "2026-11-03T10:04:10+08:00",
+      "is_incomplete": false,
+      "edited": true
+    },
+    {
+      "seq_no": 5,
+      "role": "assistant",
+      "content": "不一定。小表、或者过滤后行数占比很高时，优化器会主动选全表扫描，这时 type=ALL 是合理选择。要看 rows、filtered 和实际耗时，不要只盯 type。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m005",
+      "message_time": "2026-11-03T10:04:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 6,
+      "role": "user",
+      "content": "EXPLAIN 输出里我最该先看哪几列？",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m006",
+      "message_time": "2026-11-03T10:06:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 7,
+      "role": "assistant",
+      "content": "先看 key 是否为空、rows 估算多大，再看 Extra 里的 `Using filesort` / `Using temporary`。key 为空说明没用索引，后两者说明排序或分组在内存里做。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m007",
+      "message_time": "2026-11-03T10:06:55+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 8,
+      "role": "user",
+      "content": "`Using where; Using filesort` 同时出现，通常说明什么？",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m008",
+      "message_time": "2026-11-03T10:08:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 9,
+      "role": "assistant",
+      "content": "说明索引只帮上了过滤，排序仍然要额外做一次。把 ORDER BY 的列接到联合索引末尾，通常能让 filesort 消失；如果排序方向和索引不一致，也会退回去。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m009",
+      "message_time": "2026-11-03T10:09:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 10,
+      "role": "user",
+      "content": "联合索引 (a, b, c) 只查 b 和 c 能用上吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m010",
+      "message_time": "2026-11-03T10:11:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 11,
+      "role": "assistant",
+      "content": "用不上。联合索引按 a、b、c 的顺序组织，缺少最左列 a 就无法定位。想让 b、c 单独可用，要么补 a 的条件，要么另建 (b, c) 索引。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m011",
+      "message_time": "2026-11-03T10:11:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 12,
+      "role": "user",
+      "content": "范围查询会截断后面的列吗？比如 `a > 1 AND b = 2`。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m012",
+      "message_time": "2026-11-03T10:13:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 13,
+      "role": "assistant",
+      "content": "会。a 用范围条件后，b 无法继续用于定位，只能在回表后过滤。这也是把等值列放左边、范围列放右边的原因。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m013",
+      "message_time": "2026-11-03T10:13:45+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 14,
+      "role": "user",
+      "content": "那 ORDER BY 和 WHERE 抢索引时，应该优先满足谁？",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m014",
+      "message_time": "2026-11-03T10:15:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 15,
+      "role": "assistant",
+      "content": "优先满足过滤，过滤后行数少，排序成本才低；只有在过滤几乎不减少行数时才考虑为排序让路。最终仍以 EXPLAIN 的 rows 与实测耗时为判断依据。",
+      "content_format": "markdown",
+      "platform_message_id": "G02-m015",
+      "message_time": "2026-11-03T10:16:00+08:00",
+      "is_incomplete": false
+    }
+  ],
+  "mutations": [
+    {
+      "type": "edit",
+      "seq_no": 4,
+      "role": "user",
+      "before": "那 EXPLAIN 里的 type=ALL 是不是一定有问题？",
+      "after": "那 EXPLAIN 里的 type=ALL 是不是一定有问题？索引明明建了。",
+      "note": "模拟用户在同一会话内补充提问；同步时应识别为 update、seq 不变、edited_at 非空（TC-125）。"
+    }
+  ],
+  "questions": [
+    {
+      "gold_id": "G-02-Q1",
+      "conversation_id": "G-02",
+      "start_seq_no": 0,
+      "end_seq_no": 5,
+      "title": "MySQL 隐式类型转换导致索引失效",
+      "topic": "索引失效成因",
+      "primary_category_id": 2,
+      "acceptable_category_ids": [2, 1],
+      "note": "隐式转换 → type=ALL 是否可信，同一故障的追问。"
+    },
+    {
+      "gold_id": "G-02-Q2",
+      "conversation_id": "G-02",
+      "start_seq_no": 6,
+      "end_seq_no": 9,
+      "title": "EXPLAIN 输出中 type 与 rows 的判读",
+      "topic": "执行计划解读",
+      "primary_category_id": 2,
+      "acceptable_category_ids": [2],
+      "note": "从「看哪几列」到 filesort，是同一关注点的连续深入。"
+    },
+    {
+      "gold_id": "G-02-Q3",
+      "conversation_id": "G-02",
+      "start_seq_no": 10,
+      "end_seq_no": 15,
+      "title": "复合索引最左前缀的命中条件",
+      "topic": "复合索引设计",
+      "primary_category_id": 2,
+      "acceptable_category_ids": [2, 1],
+      "note": "话题从执行计划切到索引结构，属明确主题切换。"
+    }
+  ]
+}

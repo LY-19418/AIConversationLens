@@ -1,0 +1,30 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "id": 88,
+    "conversation_id": 7,
+    "job_type": "split",
+    "status": "failed",
+    "attempt": 3,
+    "max_attempts": 3,
+    "from_seq_no": 0,
+    "to_seq_no": 18,
+    "error_code": "40003",
+    "error_message": "问题整理失败，已按整段收录",
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "prompt_version": "seg-1.2.0",
+    "skill_version": "1.2.0",
+    "stats": {
+      "segments": 1,
+      "degraded": true
+    },
+    "created_at": "2026-12-16T21:03:11+08:00",
+    "started_at": "2026-12-16T21:03:12+08:00",
+    "finished_at": "2026-12-16T21:03:16+08:00",
+    "duration_ms": 4210,
+    "can_retry": true
+  },
+  "request_id": "sample-req-a17-0001"
+}

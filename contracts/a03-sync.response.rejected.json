@@ -1,0 +1,38 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "conversation_id": 9003,
+    "conversation_created": true,
+    "idempotent_replay": false,
+    "batch": {
+      "received": 1,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 0,
+      "rejected": 1
+    },
+    "results": [
+      {
+        "client_index": 0,
+        "status": "rejected",
+        "message_id": null,
+        "seq_no": null,
+        "error_code": 10004,
+        "error_message": "内容长度超出限制"
+      }
+    ],
+    "cursor": {
+      "max_seq_no": -1,
+      "last_message_at": null
+    },
+    "split_job": null,
+    "conversation": {
+      "id": 9003,
+      "title": "构造样例：整批被拒绝",
+      "message_count": 0,
+      "sync_state": "failed"
+    }
+  },
+  "request_id": "sample-req-a03-0004"
+}

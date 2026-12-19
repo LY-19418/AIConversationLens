@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-conversation-lens.local/schemas/enrich-1.0.json",
+  "title": "enrich-1.0",
+  "description": "标题、摘要、关键词与目录分类输出；items 必须与请求片段一一对应。",
+  "type": "object",
+  "required": ["schema_version", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": [
+          "segment_index",
+          "title",
+          "keywords",
+          "summary",
+          "intent",
+          "category_ids",
+          "confidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "segment_index": { "type": "integer", "minimum": 0, "maximum": 39 },
+          "title": { "type": "string", "minLength": 4, "maxLength": 40 },
+          "keywords": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 8,
+            "items": { "type": "string", "minLength": 1, "maxLength": 32 }
+          },
+          "summary": { "type": "string", "maxLength": 200 },
+          "intent": {
+            "enum": ["concept", "howto", "why", "compare", "debug", "other"]
+          },
+          "category_ids": {
+            "type": "array",
+            "maxItems": 2,
+            "items": { "type": "integer", "minimum": 1 }
+          },
+          "new_categories": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["name", "parent_id"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "minLength": 2, "maxLength": 12 },
+                "parent_id": { "type": "integer", "minimum": 0 },
+                "reason": { "type": "string", "maxLength": 200 }
+              }
+            }
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "fallback": {
+            "type": ["string", "null"],
+            "enum": ["uncategorized", null]
+          }
+        }
+      }
+    }
+  }
+}

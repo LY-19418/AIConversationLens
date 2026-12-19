@@ -1,0 +1,70 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "id": 9012,
+    "title": "Gin 中间件 Next 与 Abort 的执行差异",
+    "title_source": "ai",
+    "summary": "对比 Next 与 Abort 对中间件链的控制方式：Next 继续执行后续处理器，Abort 立即终止并写入状态码。",
+    "keywords": ["gin", "中间件", "next", "abort"],
+    "display_status": "incomplete",
+    "categories": [
+      {
+        "id": 1,
+        "name": "编程开发",
+        "path": "/1/",
+        "level": 1,
+        "is_primary": true,
+        "source": "auto"
+      }
+    ],
+    "occurrence_count": 2,
+    "merged_occurrence_count": 1,
+    "first_discussed_at": "2026-11-20T09:00:00+08:00",
+    "last_discussed_at": "2026-12-15T09:34:10+08:00",
+    "occurrences": [
+      {
+        "id": 93001,
+        "conversation_id": 9001,
+        "conversation_title": "Gin 中间件与 GORM 关联查询（构造样例）",
+        "conversation_url": "https://chat.deepseek.com/a/chat/s/sample-conv-0001",
+        "platform": "deepseek",
+        "start_seq_no": 0,
+        "end_seq_no": 2,
+        "question_content": "Gin 中间件里 Next 和 Abort 有什么区别？",
+        "answer_preview": "Next 会继续执行后续处理器，Abort 会立即终止当前链并写入状态码，后面的处理器不再执行。",
+        "answer_preview_char_count": 56,
+        "answer_preview_truncated": false,
+        "answer_status": "complete",
+        "content_changed_at": null,
+        "merged_at": null,
+        "merge_score": null,
+        "can_detach": false,
+        "discussed_at": "2026-11-20T09:02:00+08:00"
+      },
+      {
+        "id": 93002,
+        "conversation_id": 9002,
+        "conversation_title": "中间件随手记（构造样例）",
+        "conversation_url": "https://www.doubao.com/chat/sample-conv-0002",
+        "platform": "doubao",
+        "start_seq_no": 7,
+        "end_seq_no": 9,
+        "question_content": "Next 和 Abort 到底啥区别？",
+        "answer_preview": "简单说，Next 是放行，Abort 是立刻停下。",
+        "answer_preview_char_count": 20,
+        "answer_preview_truncated": false,
+        "answer_status": "incomplete",
+        "content_changed_at": null,
+        "merged_at": "2026-12-15T09:34:10+08:00",
+        "merge_score": 0.873,
+        "can_detach": true,
+        "discussed_at": "2026-12-15T09:34:10+08:00"
+      }
+    ],
+    "occurrences_has_more": false,
+    "created_at": "2026-11-20T09:05:00+08:00",
+    "updated_at": "2026-12-15T09:34:10+08:00"
+  },
+  "request_id": "sample-req-a09-0001"
+}

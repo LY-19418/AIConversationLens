@@ -1,0 +1,57 @@
+{
+  "client_version": "0.1.0",
+  "adapter_version": "ds-1.0.3",
+  "collected_at": "2026-12-15T09:35:00+08:00",
+  "conversation": {
+    "platform": "deepseek",
+    "platform_conversation_id": "sample-conv-0001",
+    "title": "Gin 中间件与 GORM 关联查询（构造样例）",
+    "url": "https://chat.deepseek.com/a/chat/s/sample-conv-0001",
+    "is_deleted_on_platform": false
+  },
+  "messages": [
+    {
+      "client_index": 3,
+      "role": "assistant",
+      "content": "错误处理中间件里通常先 c.Next()，再用 c.IsAborted() 或状态码判断是否已经 Abort；需要立即中断时用 Abort。",
+      "content_format": "markdown",
+      "platform_message_id": "sample-msg-1004",
+      "message_time": "2026-12-15T09:34:10+08:00",
+      "collected_at": "2026-12-15T09:34:50+08:00",
+      "is_incomplete": false,
+      "dom_locator": {
+        "schema_version": 1,
+        "platform": "deepseek",
+        "adapter_version": "ds-1.0.3",
+        "message_index": 3,
+        "platform_message_id": "sample-msg-1004",
+        "testid": "message-assistant",
+        "text_hash": "3333333333333333333333333333333333333333",
+        "collected_at": "2026-12-15T09:34:50+08:00"
+      }
+    },
+    {
+      "client_index": 4,
+      "role": "user",
+      "content": "这条消息的 platform_message_id 超过 191 字符，用来演示单条 rejected（构造样例）。",
+      "content_format": "markdown",
+      "platform_message_id": "sample-too-long-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "message_time": "2026-12-15T09:34:20+08:00",
+      "collected_at": "2026-12-15T09:34:52+08:00",
+      "is_incomplete": false,
+      "dom_locator": {
+        "schema_version": 1,
+        "platform": "deepseek",
+        "adapter_version": "ds-1.0.3",
+        "message_index": 4,
+        "testid": "message-user",
+        "text_hash": "4444444444444444444444444444444444444444",
+        "collected_at": "2026-12-15T09:34:52+08:00"
+      }
+    }
+  ],
+  "options": {
+    "create_split_job": true,
+    "base_seq_no": 2
+  }
+}

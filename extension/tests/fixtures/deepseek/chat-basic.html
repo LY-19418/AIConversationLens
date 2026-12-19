@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gin 中间件与 GORM 关联查询 - DeepSeek</title>
+  </head>
+  <body>
+    <header><h1 data-testid="chat-title">Gin 中间件与 GORM 关联查询</h1></header>
+    <div data-testid="chat-scroll" class="chat-scroll">
+      <div data-testid="chat-message" data-message-role="user" data-message-id="m-1001">
+        <div data-testid="message-content"><p>Gin 中间件是什么？</p></div>
+        <button type="button">复制</button>
+      </div>
+
+      <div data-testid="chat-message" data-message-role="assistant" data-message-id="m-1002">
+        <div data-testid="message-content">
+          <div data-testid="thinking">思考：先解释中间件的执行顺序，再给例子。</div>
+          <p>中间件是在请求进入处理函数之前执行的一段逻辑，可以统一处理日志、鉴权与异常。</p>
+          <pre><code class="language-go">r := gin.New()
+r.Use(Logger())
+r.Use(Recovery())</code></pre>
+          <table>
+            <tr><th>方法</th><th>作用</th></tr>
+            <tr><td>Next</td><td>继续执行后续处理器</td></tr>
+            <tr><td>Abort</td><td>立即终止当前链</td></tr>
+          </table>
+          <ul>
+            <li>按注册顺序执行</li>
+            <li>可以提前中断</li>
+          </ul>
+          <img src="https://example.com/diagram.png" alt="示意图" />
+          <time datetime="2026-12-15T09:00:30+08:00">09:00</time>
+        </div>
+      </div>
+
+      <div data-testid="chat-message" data-message-role="user" data-message-id="m-1003">
+        <div data-testid="message-content"><p>那在错误处理中间件里应该用哪个？</p></div>
+      </div>
+
+      <div data-testid="chat-message" data-message-role="assistant" data-message-id="m-1004">
+        <div data-testid="message-content">
+          <p>错误处理建议用 Abort，把状态码写进去后立刻结束。</p>
+          <div class="generating">正在生成…</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

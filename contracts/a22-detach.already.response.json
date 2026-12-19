@@ -1,0 +1,17 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "new_question_id": 57,
+    "occurrence_id": 44,
+    "from_question_id": 12,
+    "already_detached": true,
+    "inherited": {
+      "title": false,
+      "summary": false,
+      "categories": 0
+    },
+    "from_question_occurrence_count": 1
+  },
+  "request_id": "sample-req-a22-0002"
+}

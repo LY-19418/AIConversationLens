@@ -1,0 +1,12 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "status": "ready",
+    "db": "up",
+    "migration": "0004",
+    "ai_configured": true,
+    "worker": "running"
+  },
+  "request_id": "sample-req-a02-0001"
+}

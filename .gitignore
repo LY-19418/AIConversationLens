@@ -1,0 +1,31 @@
+# 本地开发环境
+.dev/
+
+# 后端
+backend/bin/
+backend/tmp/
+backend/configs/config.yaml
+backend/coverage.out
+*.exe
+
+# 前端 / 扩展
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# 环境与密钥
+.env
+.env.*
+!.env.example
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+npm-debug.log*

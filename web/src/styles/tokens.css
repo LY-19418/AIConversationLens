@@ -1,0 +1,93 @@
+/* 设计令牌：取自 docs/04 v1.3.0 第 2 章。 */
+:root {
+  --brand-50: #f2f5ff;
+  --brand-100: #e3eaff;
+  --brand-200: #c7d3ff;
+  --brand-500: #4c6ef5;
+  --brand-600: #3b5bdb;
+  --brand-700: #2f49b0;
+  --brand-800: #263c8f;
+
+  --ink-900: #0f172a;
+  --ink-800: #1e293b;
+  --ink-700: #334155;
+  --ink-600: #475569;
+  --ink-500: #64748b;
+  --ink-400: #94a3b8;
+
+  --line-300: #cbd5e1;
+  --line-200: #e2e8f0;
+  --line-100: #eef2f6;
+
+  --surface-50: #f8fafc;
+  --surface-100: #f1f5f9;
+  --white: #ffffff;
+
+  --success-600: #0e7c5a;
+  --success-50: #e8f6f0;
+  --warning-600: #b45309;
+  --warning-50: #fef4e6;
+  --danger-600: #c92a2a;
+  --danger-50: #fdecec;
+  --info-600: #0b7285;
+  --info-50: #e6f6f9;
+  --manual-600: #6741d9;
+  --manual-50: #f3eeff;
+  --processing-600: #475569;
+  --processing-50: #eef2f7;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono",
+    monospace;
+
+  --text-display-size: 24px;
+  --text-display-line: 32px;
+  --text-h1-size: 20px;
+  --text-h1-line: 28px;
+  --text-h2-size: 16px;
+  --text-h2-line: 24px;
+  --text-body-size: 14px;
+  --text-body-line: 24px;
+  --text-body-strong-size: 14px;
+  --text-body-strong-line: 22px;
+  --text-sm-size: 13px;
+  --text-sm-line: 20px;
+  --text-xs-size: 12px;
+  --text-xs-line: 18px;
+  --text-mono-size: 13px;
+  --text-mono-line: 21px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-16: 64px;
+
+  --header-h: 56px;
+  --statusbar-h: 36px;
+  --tree-row-h: 32px;
+  --list-item-min-h: 76px;
+  --preview-max-w: 820px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --focus-ring: 0 0 0 3px rgba(76, 110, 245, 0.28);
+  --overlay: rgba(15, 23, 42, 0.45);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-hover: 120ms;
+  --duration-expand: 160ms;
+  --duration-modal: 200ms;
+}

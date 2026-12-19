@@ -1,0 +1,136 @@
+{
+  "schema_version": "gold-room-0.1",
+  "source": "synthetic",
+  "conversation_id": "G-01",
+  "conversation_title": "Go 泛型类型约束（构造会话）",
+  "shape": "single-topic-followup-dense",
+  "platform": "deepseek",
+  "platform_conversation_id": "gold-G-01",
+  "url": "https://chat.deepseek.com/a/chat/s/gold-G-01",
+  "language_mix": "zh-en",
+  "tags": ["单主题", "追问密集", "含代码块"],
+  "messages": [
+    {
+      "seq_no": 0,
+      "role": "user",
+      "content": "Go 泛型里的类型约束，comparable 和 any 到底差在哪？我写了个通用查找函数，用 any 就编译不过。",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m000",
+      "message_time": "2026-11-02T09:00:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 1,
+      "role": "assistant",
+      "content": "any 只表示「任意类型」，不保证能用 == 比较；comparable 才把「可比较」写进约束。最小例子：\n\n```go\nfunc Index[T comparable](xs []T, v T) int {\n\tfor i, x := range xs {\n\t\tif x == v {\n\t\t\treturn i\n\t\t}\n\t}\n\treturn -1\n}\n```\n\n把 T 的约束从 comparable 换成 any，`x == v` 这一行就会报 invalid operation。",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m001",
+      "message_time": "2026-11-02T09:00:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 2,
+      "role": "user",
+      "content": "那自定义结构体想参与比较，是不是必须实现某个接口？",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m002",
+      "message_time": "2026-11-02T09:02:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 3,
+      "role": "assistant",
+      "content": "Go 没有「比较接口」这回事。结构体只要所有字段都可比较，它就满足 comparable；含 slice、map、func 字段的结构体永远不满足。常见做法是把不可比较字段排除在外，另写一个 key 函数。",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m003",
+      "message_time": "2026-11-02T09:02:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 4,
+      "role": "user",
+      "content": "map 的 key 为什么不能是 slice？这跟 comparable 是同一套规则吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m004",
+      "message_time": "2026-11-02T09:04:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 5,
+      "role": "assistant",
+      "content": "是同一套规则。map 需要哈希键，运行时要求 key 类型可比较；slice 的底层数组会变，哈希值不稳定，所以被排除。要拿切片当 key，先转成字符串或数组。",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m005",
+      "message_time": "2026-11-02T09:05:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 6,
+      "role": "user",
+      "content": "追问一下：既然 any 不行，为什么有些标准库函数还接受 any？",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m006",
+      "message_time": "2026-11-02T09:06:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 7,
+      "role": "assistant",
+      "content": "接受 any 表示「什么都能传进来」，不等于「能在函数体里比较」。fmt.Println 这类函数只做反射和格式化，不需要 ==。约束决定函数体能做什么，参数能收什么只是其中一半。",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m007",
+      "message_time": "2026-11-02T09:06:55+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 8,
+      "role": "user",
+      "content": "帮我总结一下，什么时候用 comparable，什么时候该用 cmp.Ordered？",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m008",
+      "message_time": "2026-11-02T09:08:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 9,
+      "role": "assistant",
+      "content": "comparable 管「能不能 ==」，cmp.Ordered 管「能不能排序」。需要去重、查找、当 map key 用 comparable；需要 <、>、排序、二分用 cmp.Ordered，它本身也隐含可比较。两者别混用。",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m009",
+      "message_time": "2026-11-02T09:08:45+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 10,
+      "role": "user",
+      "content": "最后一个小的：~int 和 int 在约束里有什么区别？",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m010",
+      "message_time": "2026-11-02T09:10:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 11,
+      "role": "assistant",
+      "content": "int 只接受 int 本身；~int 接受所有底层类型是 int 的自定义类型，比如 `type UserID int`。写库函数时用 ~int 更宽容，写业务约束时用 int 更严格。",
+      "content_format": "markdown",
+      "platform_message_id": "G01-m011",
+      "message_time": "2026-11-02T09:10:30+08:00",
+      "is_incomplete": false
+    }
+  ],
+  "mutations": [],
+  "questions": [
+    {
+      "gold_id": "G-01-Q1",
+      "conversation_id": "G-01",
+      "start_seq_no": 0,
+      "end_seq_no": 11,
+      "title": "Go 泛型 comparable 与 any 的约束差异",
+      "topic": "Go 泛型类型约束",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1],
+      "note": "整段都是同一对象的连续追问（map key、cmp.Ordered、~int），按 BR-4.1 视为同一问题；用于验证「追问密集不炸片段」。"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "AI Conversation Lens",
+  "version": "0.1.0",
+  "description": "把你已经在 DeepSeek 页面看到的对话，整理成本地可检索的问题索引。",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "activeTab", "scripting", "alarms"],
+  "host_permissions": ["https://chat.deepseek.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "AI Conversation Lens",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["https://chat.deepseek.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

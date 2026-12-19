@@ -1,0 +1,309 @@
+{
+  "schema_version": "gold-room-0.1",
+  "source": "synthetic",
+  "conversation_id": "G-06",
+  "conversation_title": "Python 装饰器与异步（构造会话）",
+  "shape": "multi-topic-code",
+  "platform": "deepseek",
+  "platform_conversation_id": "gold-G-06",
+  "url": "https://chat.deepseek.com/a/chat/s/gold-G-06",
+  "language_mix": "zh-en",
+  "tags": ["多主题", "含代码块", "重生成示例", "回退主题"],
+  "messages": [
+    {
+      "seq_no": 0,
+      "role": "user",
+      "content": "Python 装饰器能不能保留原函数的 __name__ 和 docstring？我包装后 help() 全乱了。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m000",
+      "message_time": "2026-11-07T09:00:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 1,
+      "role": "assistant",
+      "content": "用 functools.wraps 就能保留元信息：\n\n```python\nfrom functools import wraps\n\ndef timed(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        try:\n            return fn(*args, **kwargs)\n        finally:\n            print(fn.__name__, time.perf_counter() - start)\n    return wrapper\n```\n\nwraps 会复制 __name__、__doc__、__module__ 和 __wrapped__。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m001",
+      "message_time": "2026-11-07T09:00:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 2,
+      "role": "user",
+      "content": "那 __wrapped__ 有什么用？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m002",
+      "message_time": "2026-11-07T09:02:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 3,
+      "role": "assistant",
+      "content": "它指向被包装的原函数，inspect.signature 和调试工具靠它还原真实签名。没有 wraps 时，签名会变成 `wrapper(*args, **kwargs)`。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m003",
+      "message_time": "2026-11-07T09:02:45+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 4,
+      "role": "user",
+      "content": "functools.wraps 和直接赋值 __name__ 有什么区别？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m004",
+      "message_time": "2026-11-07T09:05:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 5,
+      "role": "assistant",
+      "content": "wraps 是一组属性的批量复制，还包括 __dict__ 更新和 __wrapped__ 设置；手动赋值容易漏。它本质是 `partial(update_wrapper, ...)` 的语法糖。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m005",
+      "message_time": "2026-11-07T09:05:35+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 6,
+      "role": "user",
+      "content": "装饰器带参数时，为什么多了一层函数？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m006",
+      "message_time": "2026-11-07T09:07:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 7,
+      "role": "assistant",
+      "content": "带参数的装饰器先接收参数、返回真正的装饰器，再接收函数，所以是三层。写成 `@retry(times=3)` 时，`retry(times=3)` 先执行，返回的函数才去装饰目标。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m007",
+      "message_time": "2026-11-07T09:08:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 8,
+      "role": "user",
+      "content": "asyncio.gather 里有一个协程抛异常，其他的还会继续执行吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m008",
+      "message_time": "2026-11-07T09:11:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 9,
+      "role": "assistant",
+      "content": "默认会继续执行，但 gather 立刻把第一个异常抛给调用方；没被 await 的结果可能还在跑。要全部完成再处理异常，用 `return_exceptions=True`，然后逐个检查结果。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m009",
+      "message_time": "2026-11-07T09:11:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 10,
+      "role": "user",
+      "content": "gather 和 wait 应该怎么选？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m010",
+      "message_time": "2026-11-07T09:13:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 11,
+      "role": "assistant",
+      "content": "gather 适合「我关心每个结果」；wait 适合「我关心完成状态」，可以设置 `return_when=FIRST_COMPLETED` 或 `FIRST_EXCEPTION`，适合超时和竞速场景。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m011",
+      "message_time": "2026-11-07T09:13:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 12,
+      "role": "user",
+      "content": "asyncio 里怎么给一组任务加总超时？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m012",
+      "message_time": "2026-11-07T09:16:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 13,
+      "role": "assistant",
+      "content": "Python 3.11 之后用 `asyncio.timeout` 包住整段：\n\n```python\nasync with asyncio.timeout(5):\n    results = await asyncio.gather(*tasks)\n```\n\n超时会取消内部任务并抛 TimeoutError；更早的版本用 `wait_for`。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m013",
+      "message_time": "2026-11-07T09:17:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 14,
+      "role": "user",
+      "content": "被取消的任务会不会留下未关闭的连接？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m014",
+      "message_time": "2026-11-07T09:18:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 15,
+      "role": "assistant",
+      "content": "会，如果协程里用了 aiohttp 会话或数据库连接，必须在 `finally` 或 `async with` 里释放。取消是抛 CancelledError，`except Exception` 抓不到它。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m015",
+      "message_time": "2026-11-07T09:19:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 16,
+      "role": "user",
+      "content": "pyproject.toml 里打包入口怎么写才不会漏模块？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m016",
+      "message_time": "2026-11-07T09:22:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 17,
+      "role": "assistant",
+      "content": "用 setuptools 的 packages.find，并显式排除 tests：\n\n```toml\n[build-system]\nrequires = [\"setuptools>=68\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[tool.setuptools.packages.find]\ninclude = [\"mypkg*\"]\nexclude = [\"tests*\"]\n```\n\n装完用 `python -m build` 打出 wheel，再在干净虚拟环境里装一次验证。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m017",
+      "message_time": "2026-11-07T09:22:45+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 18,
+      "role": "user",
+      "content": "wheel 里缺文件，一般是什么原因？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m018",
+      "message_time": "2026-11-07T09:24:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 19,
+      "role": "assistant",
+      "content": "包数据没声明。非 .py 文件要放进 package-data 或 MANIFEST.in；只写 `include_package_data=True` 还不够，得有版本控制或 MANIFEST 依据。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m019",
+      "message_time": "2026-11-07T09:25:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 20,
+      "role": "user",
+      "content": "回到刚才的 gather：如果我想让超时后保留已完成的结果，怎么做？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m020",
+      "message_time": "2026-11-07T09:28:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 21,
+      "role": "assistant",
+      "content": "别直接取消整个 gather。给每个任务包一层，把结果和异常都收进列表，再用 `asyncio.wait` 配合超时；超时后读取已完成任务的结果，未完成的取消并记录。这样既能返回部分结果，也不会丢掉已经拿到的数据。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m021",
+      "message_time": "2026-11-07T09:29:10+08:00",
+      "is_incomplete": false,
+      "regenerated": true
+    },
+    {
+      "seq_no": 22,
+      "role": "user",
+      "content": "那部分结果返回给上层时，要不要标记哪些是缺失的？",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m022",
+      "message_time": "2026-11-07T09:31:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 23,
+      "role": "assistant",
+      "content": "要。返回结构里带上 completed 与 missing 的标识，调用方才能决定是重试还是降级展示。只返回一个不完整的列表，会让上层误以为数据齐全。",
+      "content_format": "markdown",
+      "platform_message_id": "G06-m023",
+      "message_time": "2026-11-07T09:31:40+08:00",
+      "is_incomplete": false
+    }
+  ],
+  "mutations": [
+    {
+      "type": "regenerate",
+      "seq_no": 21,
+      "role": "assistant",
+      "before": "可以用 asyncio.wait 保留已完成的结果，超时后读取 done 集合。",
+      "after": "别直接取消整个 gather。给每个任务包一层，把结果和异常都收进列表，再用 `asyncio.wait` 配合超时；超时后读取已完成任务的结果，未完成的取消并记录。这样既能返回部分结果，也不会丢掉已经拿到的数据。",
+      "note": "模拟 AI 重新生成同一条回答；同步时 dedupe_key 命中、content_hash 变化、seq 不变、answer_preview 应刷新（TC-126）。"
+    }
+  ],
+  "questions": [
+    {
+      "gold_id": "G-06-Q1",
+      "conversation_id": "G-06",
+      "start_seq_no": 0,
+      "end_seq_no": 3,
+      "title": "Python 装饰器保留原函数元信息",
+      "topic": "装饰器",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1],
+      "note": "__wrapped__ 是同一装饰器问题的追问。"
+    },
+    {
+      "gold_id": "G-06-Q2",
+      "conversation_id": "G-06",
+      "start_seq_no": 4,
+      "end_seq_no": 7,
+      "title": "functools.wraps 与带参装饰器结构",
+      "topic": "装饰器进阶",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1],
+      "note": "从属性复制切到带参装饰器的三层结构，仍是同一主题的深入。"
+    },
+    {
+      "gold_id": "G-06-Q3",
+      "conversation_id": "G-06",
+      "start_seq_no": 8,
+      "end_seq_no": 11,
+      "title": "asyncio.gather 的异常传播",
+      "topic": "asyncio 并发",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1],
+      "note": "gather 与 wait 的取舍属同一并发原语对比。"
+    },
+    {
+      "gold_id": "G-06-Q4",
+      "conversation_id": "G-06",
+      "start_seq_no": 12,
+      "end_seq_no": 15,
+      "title": "asyncio 任务总超时与取消清理",
+      "topic": "asyncio 超时",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1],
+      "note": "取消后的资源释放是超时话题的直接追问。"
+    },
+    {
+      "gold_id": "G-06-Q5",
+      "conversation_id": "G-06",
+      "start_seq_no": 16,
+      "end_seq_no": 19,
+      "title": "pyproject.toml 打包模块发现配置",
+      "topic": "Python 打包",
+      "primary_category_id": 4,
+      "acceptable_category_ids": [4, 1],
+      "note": "主题切到打包工具；wheel 缺文件属同一配置问题。"
+    },
+    {
+      "gold_id": "G-06-Q6",
+      "conversation_id": "G-06",
+      "start_seq_no": 20,
+      "end_seq_no": 23,
+      "title": "异步任务部分结果的返回约定",
+      "topic": "接口结果约定（回到旧主题）",
+      "primary_category_id": 9,
+      "acceptable_category_ids": [9, 1],
+      "note": "回到 asyncio 旧主题，按 BR-4.2 应建新片段；内容偏接口设计，没有单一合适目录，用于采样「未分类」。"
+    }
+  ]
+}

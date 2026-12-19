@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-conversation-lens.local/schemas/split-1.0.json",
+  "title": "split-1.0",
+  "description": "问题拆分输出。边界只落在消息之间，用 seq_no 表达；连续、不重叠、不遗漏。",
+  "type": "object",
+  "required": ["schema_version", "range", "segments"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "range": {
+      "type": "object",
+      "required": ["start_seq_no", "end_seq_no"],
+      "additionalProperties": false,
+      "properties": {
+        "start_seq_no": { "type": "integer", "minimum": 0 },
+        "end_seq_no": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": [
+          "segment_index",
+          "start_seq_no",
+          "end_seq_no",
+          "anchor_user_seq_no",
+          "answer_seq_no",
+          "extends_previous_segment",
+          "topic_key",
+          "intent",
+          "title_hint",
+          "confidence",
+          "is_incomplete_answer"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "segment_index": { "type": "integer", "minimum": 0, "maximum": 39 },
+          "start_seq_no": { "type": "integer", "minimum": 0 },
+          "end_seq_no": { "type": "integer", "minimum": 0 },
+          "anchor_user_seq_no": { "type": "integer", "minimum": 0 },
+          "answer_seq_no": { "type": "integer", "minimum": -1 },
+          "extends_previous_segment": { "type": "boolean" },
+          "topic_key": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "intent": {
+            "enum": ["concept", "howto", "why", "compare", "debug", "other"]
+          },
+          "title_hint": {
+            "oneOf": [
+              { "type": "string", "const": "" },
+              { "type": "string", "minLength": 4, "maxLength": 40 }
+            ]
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "is_incomplete_answer": { "type": "boolean" }
+        }
+      }
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "maxLength": 500
+    }
+  }
+}

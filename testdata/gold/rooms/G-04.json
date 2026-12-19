@@ -1,0 +1,252 @@
+{
+  "schema_version": "gold-room-0.1",
+  "source": "synthetic",
+  "conversation_id": "G-04",
+  "conversation_title": "Docker 与 Nginx 部署（构造会话）",
+  "shape": "multi-topic",
+  "platform": "deepseek",
+  "platform_conversation_id": "gold-G-04",
+  "url": "https://chat.deepseek.com/a/chat/s/gold-G-04",
+  "language_mix": "zh-en",
+  "tags": ["多主题", "运维链", "含代码块", "长回答"],
+  "messages": [
+    {
+      "seq_no": 0,
+      "role": "user",
+      "content": "Go 服务用 Docker 部署，镜像 1.2G，怎么瘦身比较稳妥？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m000",
+      "message_time": "2026-11-05T09:00:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 1,
+      "role": "assistant",
+      "content": "先换成多阶段构建，把编译工具链留在 builder 阶段，运行阶段只拷贝二进制：\n\n```dockerfile\nFROM golang:1.22 AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /out/app ./cmd/server\n\nFROM gcr.io/distroless/static\nCOPY --from=build /out/app /app\nENTRYPOINT [\"/app\"]\n```\n\n再确认没有把 `.git`、测试数据一起 COPY 进去。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m001",
+      "message_time": "2026-11-05T09:00:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 2,
+      "role": "user",
+      "content": "CGO_ENABLED=0 有什么副作用？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m002",
+      "message_time": "2026-11-05T09:02:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 3,
+      "role": "assistant",
+      "content": "会失去依赖 C 库的能力，比如某些 DNS 解析器和 sqlite 驱动；纯 MySQL 驱动没问题。关掉后二进制是静态的，可以直接跑在 scratch 或 distroless 上。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m003",
+      "message_time": "2026-11-05T09:03:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 4,
+      "role": "user",
+      "content": "Nginx 反代 Go 服务，upstream 应该怎么配才不会把请求打到一个实例上？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m004",
+      "message_time": "2026-11-05T09:06:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 5,
+      "role": "assistant",
+      "content": "默认就是轮询，但要把 keepalive 打开，否则每个请求都新建连接：\n\n```nginx\nupstream api {\n    server 127.0.0.1:8080 max_fails=3 fail_timeout=10s;\n    keepalive 32;\n}\n\nserver {\n    location /api/ {\n        proxy_http_version 1.1;\n        proxy_set_header Connection \"\";\n        proxy_pass http://api;\n    }\n}\n```\n\n`proxy_set_header Connection \"\"` 是 keepalive 生效的前提。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m005",
+      "message_time": "2026-11-05T09:06:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 6,
+      "role": "user",
+      "content": "proxy_pass 末尾带不带斜杠，路径会不一样吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m006",
+      "message_time": "2026-11-05T09:08:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 7,
+      "role": "assistant",
+      "content": "会。`proxy_pass http://api/` 会替换掉匹配到的 location 前缀，`proxy_pass http://api` 则原样转发。带不带斜杠是线上 404 的高频原因，改之前先用 `curl -v` 确认 URI。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m007",
+      "message_time": "2026-11-05T09:09:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 8,
+      "role": "user",
+      "content": "本地 HTTPS 用自签证书，浏览器一直报警告，能让它变成可信吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m008",
+      "message_time": "2026-11-05T09:12:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 9,
+      "role": "assistant",
+      "content": "自签证书本身不会变成可信，除非把自建 CA 装进系统或浏览器的信任库。更省事的做法是用 mkcert 生成本地 CA 并安装一次，之后所有本地域名都可信。\n\n步骤是：安装 mkcert，执行 `mkcert -install`，再为 localhost 和 127.0.0.1 生成证书，Nginx 指向这两个文件。团队协作时把 CA 分发给成员，不要分发私钥。\n\n生产环境不要沿用这套做法，证书必须来自受信任的 CA，并且开启自动续期。HSTS 只在确认全站 HTTPS 可用后再加，否则回滚会很麻烦。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m009",
+      "message_time": "2026-11-05T09:12:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 10,
+      "role": "user",
+      "content": "HSTS 加了以后还能撤回吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m010",
+      "message_time": "2026-11-05T09:14:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 11,
+      "role": "assistant",
+      "content": "能撤回但很慢：浏览器会按 max-age 缓存，期间无法用 HTTP 访问。调试阶段先用很小的 max-age，确认稳定后再加长，不要一上来就 includeSubDomains 加 preload。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m011",
+      "message_time": "2026-11-05T09:15:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 12,
+      "role": "user",
+      "content": "docker compose 里两个服务互相访问，为什么用 localhost 不通？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m012",
+      "message_time": "2026-11-05T09:18:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 13,
+      "role": "assistant",
+      "content": "compose 默认给项目建一个自定义网络，服务之间用服务名解析，localhost 指的是容器自己。把连接地址改成服务名，比如 `mysql:3306`。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m013",
+      "message_time": "2026-11-05T09:18:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 14,
+      "role": "user",
+      "content": "自定义网络和默认网络有什么区别，需要显式声明吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m014",
+      "message_time": "2026-11-05T09:20:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 15,
+      "role": "assistant",
+      "content": "默认网络已经能做服务名解析；显式声明网络主要为了隔离和命名稳定，比如把 db 放进 internal 网络，只让 api 能访问。需要固定子网或跨项目复用时才必须显式写。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m015",
+      "message_time": "2026-11-05T09:21:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 16,
+      "role": "user",
+      "content": "容器里的服务启动比数据库快，连不上就退出，怎么处理？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m016",
+      "message_time": "2026-11-05T09:23:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 17,
+      "role": "assistant",
+      "content": "先加重试，不要只加 depends_on。应用侧做指数退避重连，配合 healthcheck 让编排知道数据库是否真的可用；depends_on 只能保证启动顺序，不保证就绪。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m017",
+      "message_time": "2026-11-05T09:24:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 18,
+      "role": "user",
+      "content": "healthcheck 写 curl 但镜像里没有 curl，怎么办？",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m018",
+      "message_time": "2026-11-05T09:26:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 19,
+      "role": "assistant",
+      "content": "用镜像里已有的工具，或者给 Go 服务加一个 `/health` 的自检子命令。distroless 里没有 shell，最稳的是让二进制支持 `-healthcheck` 参数，退出码表示结果。",
+      "content_format": "markdown",
+      "platform_message_id": "G04-m019",
+      "message_time": "2026-11-05T09:26:40+08:00",
+      "is_incomplete": false
+    }
+  ],
+  "mutations": [],
+  "questions": [
+    {
+      "gold_id": "G-04-Q1",
+      "conversation_id": "G-04",
+      "start_seq_no": 0,
+      "end_seq_no": 3,
+      "title": "Docker 多阶段构建减小镜像体积",
+      "topic": "镜像瘦身",
+      "primary_category_id": 4,
+      "acceptable_category_ids": [4],
+      "note": "CGO_ENABLED 的取舍是同一构建问题的追问。"
+    },
+    {
+      "gold_id": "G-04-Q2",
+      "conversation_id": "G-04",
+      "start_seq_no": 4,
+      "end_seq_no": 7,
+      "title": "Nginx 反向代理的 upstream 配置",
+      "topic": "反向代理",
+      "primary_category_id": 4,
+      "acceptable_category_ids": [4],
+      "note": "keepalive 与 proxy_pass 斜杠同属 upstream 配置。"
+    },
+    {
+      "gold_id": "G-04-Q3",
+      "conversation_id": "G-04",
+      "start_seq_no": 8,
+      "end_seq_no": 11,
+      "title": "本地 HTTPS 证书与 HSTS 设置",
+      "topic": "HTTPS 与证书",
+      "primary_category_id": 4,
+      "acceptable_category_ids": [4],
+      "note": "自签证书到 HSTS 回滚，同一安全配置主题。"
+    },
+    {
+      "gold_id": "G-04-Q4",
+      "conversation_id": "G-04",
+      "start_seq_no": 12,
+      "end_seq_no": 15,
+      "title": "Compose 自定义网络的服务发现",
+      "topic": "容器网络",
+      "primary_category_id": 4,
+      "acceptable_category_ids": [4],
+      "note": "从容器网络切到网络声明，仍属同一排障线。"
+    },
+    {
+      "gold_id": "G-04-Q5",
+      "conversation_id": "G-04",
+      "start_seq_no": 16,
+      "end_seq_no": 19,
+      "title": "容器启动顺序与 healthcheck 设计",
+      "topic": "启动依赖与健康检查",
+      "primary_category_id": 4,
+      "acceptable_category_ids": [4],
+      "note": "明确的主题切换：从网络转到启动依赖；healthcheck 工具缺失是同一问题。"
+    }
+  ]
+}

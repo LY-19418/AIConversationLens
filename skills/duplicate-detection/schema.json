@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-conversation-lens.local/schemas/match-1.0.json",
+  "title": "match-1.0",
+  "description": "问题归并判定输出。target_question_id 只能来自候选列表；different 时为 0。",
+  "type": "object",
+  "required": ["schema_version", "verdict", "score"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "verdict": {
+      "enum": ["same", "related", "different"]
+    },
+    "target_question_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "object_match": { "type": "boolean" },
+        "intent_match": { "type": "boolean" },
+        "answer_complementary": { "type": "boolean" }
+      }
+    }
+  }
+}

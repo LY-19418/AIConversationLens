@@ -1,0 +1,58 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "items": [
+      {
+        "id": 9012,
+        "title": "Gin 中间件 Next 与 Abort 的执行差异",
+        "summary": "对比 Next 与 Abort 对中间件链的控制方式：Next 继续执行后续处理器，Abort 立即终止并写入状态码。",
+        "display_status": "incomplete",
+        "primary_category": {
+          "id": 1,
+          "name": "编程开发",
+          "path": "/1/"
+        },
+        "category_ids": [1],
+        "keywords": ["gin", "中间件", "next", "abort"],
+        "occurrence_count": 2,
+        "merged_occurrence_count": 1,
+        "source_platforms": ["deepseek", "doubao"],
+        "last_discussed_at": "2026-12-15T09:34:10+08:00",
+        "title_is_manual": false,
+        "category_is_manual": false,
+        "created_at": "2026-11-20T09:05:00+08:00"
+      },
+      {
+        "id": 9007,
+        "title": "MySQL 8 排序规则 utf8mb4_0900_ai_ci 的影响",
+        "summary": null,
+        "display_status": "needs_retry",
+        "primary_category": null,
+        "category_ids": [],
+        "keywords": ["mysql", "排序规则", "utf8mb4"],
+        "occurrence_count": 1,
+        "merged_occurrence_count": 0,
+        "source_platforms": ["deepseek"],
+        "last_discussed_at": "2026-12-10T21:05:00+08:00",
+        "title_is_manual": true,
+        "category_is_manual": false,
+        "created_at": "2026-12-10T21:06:00+08:00"
+      }
+    ],
+    "summary": {
+      "total": 38,
+      "processing": 2,
+      "ready": 33,
+      "needs_retry": 1,
+      "incomplete": 2
+    },
+    "page": {
+      "page_size": 50,
+      "next_cursor": "MTc5NzI5ODIwMDAwMHw5MDEy",
+      "has_more": true,
+      "total": 38
+    }
+  },
+  "request_id": "sample-req-a08-0001"
+}

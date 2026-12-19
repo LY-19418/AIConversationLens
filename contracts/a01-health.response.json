@@ -1,0 +1,11 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "status": "ok",
+    "version": "0.1.0",
+    "commit": "dev",
+    "now": "2026-12-15T10:00:00+08:00"
+  },
+  "request_id": "sample-req-a01-0001"
+}

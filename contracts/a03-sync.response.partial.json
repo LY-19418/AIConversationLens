@@ -1,0 +1,47 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "conversation_id": 9001,
+    "conversation_created": false,
+    "idempotent_replay": false,
+    "batch": {
+      "received": 2,
+      "inserted": 1,
+      "updated": 0,
+      "unchanged": 0,
+      "rejected": 1
+    },
+    "results": [
+      {
+        "client_index": 3,
+        "status": "inserted",
+        "message_id": 91004,
+        "seq_no": 3
+      },
+      {
+        "client_index": 4,
+        "status": "rejected",
+        "message_id": null,
+        "seq_no": null,
+        "error_code": 10004,
+        "error_message": "内容长度超出限制"
+      }
+    ],
+    "cursor": {
+      "max_seq_no": 3,
+      "last_message_at": "2026-12-15T09:34:10+08:00"
+    },
+    "split_job": {
+      "id": 7002,
+      "status": "queued"
+    },
+    "conversation": {
+      "id": 9001,
+      "title": "Gin 中间件与 GORM 关联查询（构造样例）",
+      "message_count": 4,
+      "sync_state": "partial"
+    }
+  },
+  "request_id": "sample-req-a03-0003"
+}

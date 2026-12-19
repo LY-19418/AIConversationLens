@@ -1,0 +1,13 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "occurrence_id": 44,
+    "from_question_id": 12,
+    "to_question_id": 31,
+    "already_linked": false,
+    "source_question_deleted": false,
+    "target_occurrence_count": 3
+  },
+  "request_id": "sample-req-a23-0001"
+}

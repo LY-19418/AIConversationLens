@@ -1,0 +1,30 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "idempotent": true,
+    "job": {
+      "id": 88,
+      "conversation_id": 7,
+      "job_type": "split",
+      "status": "running",
+      "attempt": 1,
+      "max_attempts": 3,
+      "from_seq_no": 0,
+      "to_seq_no": 18,
+      "error_code": null,
+      "error_message": null,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "prompt_version": "seg-1.2.0",
+      "skill_version": "1.2.0",
+      "stats": null,
+      "created_at": "2026-12-16T21:03:11+08:00",
+      "started_at": "2026-12-16T21:04:02+08:00",
+      "finished_at": null,
+      "duration_ms": null,
+      "can_retry": false
+    }
+  },
+  "request_id": "sample-req-a19-0002"
+}

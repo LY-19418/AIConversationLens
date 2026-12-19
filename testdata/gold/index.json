@@ -1,0 +1,67 @@
+{
+  "schema_version": "gold-set-0.1",
+  "name": "AI Conversation Lens 黄金集 v0",
+  "version": "0.1.0",
+  "created_at": "2026-12-15",
+  "owner": "测试与代码审查工程师",
+  "source": "synthetic",
+  "source_detail": "全部会话、消息、标题、目录标注均由人工构造，不含真实用户、真实账号、真实会话 ID 或真实 Token。",
+  "privacy": {
+    "contains_real_user_data": false,
+    "contains_real_platform_ids": false,
+    "reuse_rule": "可自由用于开发、测试与演示；不得把其中 ID 当作开发库真实主键。"
+  },
+  "scope": {
+    "conversations": 6,
+    "messages": 108,
+    "questions": 23,
+    "note": "docs/05 §4.2 的完整目标是 20 个会话、60 个 gold 片段；本文件是第一批的最小冒烟样本。"
+  },
+  "categories": [
+    { "id": 1, "name": "编程开发", "path": "/1/", "level": 1 },
+    { "id": 2, "name": "数据库", "path": "/2/", "level": 1 },
+    { "id": 3, "name": "AI 与模型", "path": "/3/", "level": 1 },
+    { "id": 4, "name": "工具与环境", "path": "/4/", "level": 1 },
+    { "id": 5, "name": "学习与文档", "path": "/5/", "level": 1 },
+    { "id": 6, "name": "工作与项目", "path": "/6/", "level": 1 },
+    { "id": 7, "name": "生活与其他", "path": "/7/", "level": 1 },
+    { "id": 8, "name": "阅读与写作", "path": "/8/", "level": 1 },
+    { "id": 9, "name": "未分类", "path": "/9/", "level": 1, "is_system": true }
+  ],
+  "coverage": {
+    "AC-06": {
+      "target": "20 个真实会话、60 个 gold 片段；边界 IoU ≥0.8 记为命中，命中率 ≥75%（≥45/60）",
+      "v0_sample": "6 个构造会话、23 个 gold 片段，覆盖单主题、多主题、追问密集、回退主题四类形态，用于标注格式与 IoU 计算的冒烟",
+      "not_covered": "真实会话、跨窗口长会话（>40 条）、AC-06 命中率判定",
+      "executed": false
+    },
+    "AC-09": {
+      "target": "50 个已拆分问题的标题人工评分：长度合规 100%，5 分制 ≥4 分占比 ≥80%，禁用词 0 次",
+      "v0_sample": "23 个构造标题，机器可校验项（4~40 rune、汉字 ≥4 或纯英文 ≥2 词、无问号、不以 如何/怎么/请问/帮我/我想 开头）全部满足",
+      "not_covered": "5 分制人工评分、禁用词全表、真实模型生成的标题",
+      "executed": false
+    },
+    "AC-13": {
+      "target": "15 个目录、50 个问题；top-1 ≥60%、至少命中 1 个 ≥80%、未分类 ≤20%、每问题目录 ≤2",
+      "v0_sample": "23 个问题均给出 primary + acceptable（均 ≤2 个），其中 1 个标为「未分类」，目录取自 08 种子 1~9",
+      "not_covered": "top-1 命中率、目录树完整性与模型自动分类行为",
+      "executed": false
+    }
+  },
+  "rooms": [
+    { "file": "rooms/G-01.json", "conversation_id": "G-01", "shape": "single-topic-followup-dense", "messages": 12, "questions": 1 },
+    { "file": "rooms/G-02.json", "conversation_id": "G-02", "shape": "single-topic-error-followup", "messages": 16, "questions": 3 },
+    { "file": "rooms/G-03.json", "conversation_id": "G-03", "shape": "multi-topic", "messages": 18, "questions": 4 },
+    { "file": "rooms/G-04.json", "conversation_id": "G-04", "shape": "multi-topic", "messages": 20, "questions": 5 },
+    { "file": "rooms/G-05.json", "conversation_id": "G-05", "shape": "multi-topic-nontechnical", "messages": 18, "questions": 4 },
+    { "file": "rooms/G-06.json", "conversation_id": "G-06", "shape": "multi-topic-code", "messages": 24, "questions": 6 }
+  ],
+  "special_cases": {
+    "code_blocks": ["G-01", "G-03", "G-04", "G-06"],
+    "long_answers": ["G-03#9", "G-04#9", "G-05#9"],
+    "edited_message": { "conversation_id": "G-02", "seq_no": 4, "role": "user" },
+    "regenerated_message": { "conversation_id": "G-06", "seq_no": 21, "role": "assistant" },
+    "english_messages": ["G-05#14", "G-05#15", "G-01#1"],
+    "unclassified_question": "G-06-Q6"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "conversation_id": 1001,
+  "title": "Gin 中间件、GORM 预加载与 MySQL 索引",
+  "note": "构造数据，非真实用户会话；用于 A1-03 的 20 条窗口与 Mock 拆分夹具。",
+  "messages": [
+    {
+      "seq_no": 0,
+      "role": "user",
+      "content": "Gin 中间件里 Next 和 Abort 有什么区别？"
+    },
+    {
+      "seq_no": 1,
+      "role": "assistant",
+      "content": "Next 把控制权交给后续处理器；Abort 立即终止后续处理器并写入状态码。两者都只影响当前请求的中间件链。"
+    },
+    {
+      "seq_no": 2,
+      "role": "user",
+      "content": "那 Abort 之后还能继续写响应吗？"
+    },
+    {
+      "seq_no": 3,
+      "role": "assistant",
+      "content": "可以。Abort 只阻止后续 handler 执行，不会关闭 ResponseWriter。已经写入的状态码不能改，但仍可追加响应体。"
+    },
+    {
+      "seq_no": 4,
+      "role": "user",
+      "content": "为什么在日志中间件里调用 Abort 后，后面的鉴权中间件还是执行了？"
+    },
+    {
+      "seq_no": 5,
+      "role": "assistant",
+      "content": "因为中间件注册顺序决定执行顺序。日志中间件在鉴权之前注册时，它调用 Next 后鉴权仍会运行。要阻断后续链路，应在日志中间件里直接 Abort 并 return。"
+    },
+    {
+      "seq_no": 6,
+      "role": "user",
+      "content": "GORM 的 Preload 和 Joins 有什么区别？"
+    },
+    {
+      "seq_no": 7,
+      "role": "assistant",
+      "content": "Preload 先查主表再发第二条查询填充关联；Joins 生成 SQL JOIN，适合需要按关联字段过滤的场景，但不会自动填充嵌套结构。"
+    },
+    {
+      "seq_no": 8,
+      "role": "user",
+      "content": "那按关联表字段排序应该用哪个？"
+    },
+    {
+      "seq_no": 9,
+      "role": "assistant",
+      "content": "用 Joins 并在 Order 里写关联表字段；如果只是加载关联数据、不做过滤或排序，Preload 更直观，也不会有 JOIN 去重问题。"
+    },
+    {
+      "seq_no": 10,
+      "role": "user",
+      "content": "举个例子，查用户和他们的订单，按订单金额排序。"
+    },
+    {
+      "seq_no": 11,
+      "role": "assistant",
+      "content": "可以用 db.Joins(\"JOIN orders ON orders.user_id = users.id\").Order(\"orders.amount DESC\").Find(&users)。注意一对多 JOIN 会产生重复用户行，需要 Distinct 或分组。"
+    },
+    {
+      "seq_no": 12,
+      "role": "user",
+      "content": "MySQL 8 的联合索引 (a, b, c) 在什么查询下会失效？"
+    },
+    {
+      "seq_no": 13,
+      "role": "assistant",
+      "content": "不满足最左前缀、在索引列上做函数或隐式类型转换、前导通配 LIKE、范围条件之后的列无法继续用于精确定位时，联合索引都可能部分或全部失效。"
+    },
+    {
+      "seq_no": 14,
+      "role": "user",
+      "content": "那最左前缀原则具体怎么判断？"
+    },
+    {
+      "seq_no": 15,
+      "role": "assistant",
+      "content": "从索引最左列开始连续匹配。查询条件包含 a，或 a 与 b，或 a、b、c 时可利用索引；只查 b 或 c 不能用该索引。范围条件会截断后续列。"
+    },
+    {
+      "seq_no": 16,
+      "role": "user",
+      "content": "为什么范围查询后面的列不能继续走索引？"
+    },
+    {
+      "seq_no": 17,
+      "role": "assistant",
+      "content": "范围条件命中多段有序区间，后续列在每个区间内仍有序，但跨区间不再整体有序，因此优化器无法用后续列做等值定位，只能回表过滤。"
+    },
+    {
+      "seq_no": 18,
+      "role": "user",
+      "content": "Docker 容器里的时区怎么配置成 Asia/Shanghai？"
+    },
+    {
+      "seq_no": 19,
+      "role": "assistant",
+      "content": "可以在 Dockerfile 里设置 ENV TZ=Asia/Shanghai 并安装 tzdata，或在运行时挂载 /etc/localtime 与 /etc/timezone。应用层同时把数据库连接时区设为 UTC，展示层再转换。"
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "schema_version": "gold-room-0.1",
+  "source": "synthetic",
+  "conversation_id": "G-05",
+  "conversation_title": "求职与面试沟通（构造会话）",
+  "shape": "multi-topic-nontechnical",
+  "platform": "deepseek",
+  "platform_conversation_id": "gold-G-05",
+  "url": "https://chat.deepseek.com/a/chat/s/gold-G-05",
+  "language_mix": "zh-en",
+  "tags": ["非技术", "多主题", "长回答", "中英混排"],
+  "messages": [
+    {
+      "seq_no": 0,
+      "role": "user",
+      "content": "简历里的项目经历，我写「负责后端开发，提升了系统性能」，是不是太虚了？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m000",
+      "message_time": "2026-11-06T10:00:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 1,
+      "role": "assistant",
+      "content": "是。招聘方看不出你做了什么、影响了什么。改成「对象 + 动作 + 可验证结果」，比如「把订单查询的 N+1 改为批量预加载，P95 从 800ms 降到 120ms」。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m001",
+      "message_time": "2026-11-06T10:00:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 2,
+      "role": "user",
+      "content": "如果拿不到精确数字，能不能写「显著提升」？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m002",
+      "message_time": "2026-11-06T10:02:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 3,
+      "role": "assistant",
+      "content": "可以写区间或相对值，但要能解释来源，比如「压测环境下约 3 倍」。完全编造的数字在面试追问时最容易露馅，宁可写范围也不要写假数。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m003",
+      "message_time": "2026-11-06T10:02:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 4,
+      "role": "user",
+      "content": "面试官让我用 STAR 讲一个项目，我总是讲成流水账，怎么改？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m004",
+      "message_time": "2026-11-06T10:05:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 5,
+      "role": "assistant",
+      "content": "STAR 的重点是 S 和 T 要短，A 要具体到你的决策，R 要落在可验证的结果。先用一句话交代背景和你的目标，再讲两三个关键动作，最后给结果和复盘。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m005",
+      "message_time": "2026-11-06T10:06:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 6,
+      "role": "user",
+      "content": "如果项目是团队做的，怎么讲才不显得抢功？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m006",
+      "message_time": "2026-11-06T10:08:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 7,
+      "role": "assistant",
+      "content": "明确边界：哪部分是你负责的，哪部分是协作完成的。讲决策时用「我提议并落地了……」，讲结果时用「团队最终……」，既清楚又不夸大。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m007",
+      "message_time": "2026-11-06T10:08:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 8,
+      "role": "user",
+      "content": "拿到 offer 后谈薪资，第一次报价应该怎么给？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m008",
+      "message_time": "2026-11-06T10:12:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 9,
+      "role": "assistant",
+      "content": "先确认对方的薪资结构（base、奖金、股票、补贴），再给自己的区间，不要说单一数字。区间下限是你真实能接受的底线，上限参考同城同岗位的 75 分位。\n\n谈判时把理由放在价值和市场行情上，而不是「我最近缺钱」。如果对方预算卡死，可以谈签字费、远程天数、职级评审时间这些非现金项。\n\n最后一点：任何口头承诺都要落到书面 offer 里，尤其是「半年后调薪」这类说法。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m009",
+      "message_time": "2026-11-06T10:12:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 10,
+      "role": "user",
+      "content": "如果对方问「你现在的薪资是多少」，必须回答吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m010",
+      "message_time": "2026-11-06T10:14:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 11,
+      "role": "assistant",
+      "content": "不一定。可以说「我更关注这个岗位的职责和整体包，方便先介绍一下预算范围吗」。如果所在地允许不披露，保持礼貌地转移话题即可。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m011",
+      "message_time": "2026-11-06T10:15:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 12,
+      "role": "user",
+      "content": "英文自我介绍只有一分钟，三句话怎么组织？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m012",
+      "message_time": "2026-11-06T10:18:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 13,
+      "role": "assistant",
+      "content": "第一句说身份和年限，第二句说一个最相关的成果，第三句说为什么对这个岗位感兴趣。控制在 45 秒，留出被追问的空间。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m013",
+      "message_time": "2026-11-06T10:18:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 14,
+      "role": "user",
+      "content": "Can you give me a sample sentence for the second part?",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m014",
+      "message_time": "2026-11-06T10:20:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 15,
+      "role": "assistant",
+      "content": "Sure: \"In my last role I cut the checkout API latency from 900 ms to 200 ms by batching database calls.\" Keep the metric and the method in one sentence, then stop talking and let them ask a follow-up.",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m015",
+      "message_time": "2026-11-06T10:20:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 16,
+      "role": "user",
+      "content": "发音不标准会不会影响评分？",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m016",
+      "message_time": "2026-11-06T10:22:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 17,
+      "role": "assistant",
+      "content": "清晰度比口音重要。放慢语速、把关键词说清楚，比追求标准发音更有效；提前录音回听，去掉口头填充词，效果最明显。",
+      "content_format": "markdown",
+      "platform_message_id": "G05-m017",
+      "message_time": "2026-11-06T10:22:55+08:00",
+      "is_incomplete": false
+    }
+  ],
+  "mutations": [],
+  "questions": [
+    {
+      "gold_id": "G-05-Q1",
+      "conversation_id": "G-05",
+      "start_seq_no": 0,
+      "end_seq_no": 3,
+      "title": "简历中项目经历的结果量化写法",
+      "topic": "简历表达",
+      "primary_category_id": 6,
+      "acceptable_category_ids": [6, 8],
+      "note": "「显著提升」能不能写，属同一表达问题。"
+    },
+    {
+      "gold_id": "G-05-Q2",
+      "conversation_id": "G-05",
+      "start_seq_no": 4,
+      "end_seq_no": 7,
+      "title": "面试 STAR 法则的回答结构",
+      "topic": "行为面试",
+      "primary_category_id": 6,
+      "acceptable_category_ids": [6],
+      "note": "团队项目如何归功，仍属 STAR 讲述。"
+    },
+    {
+      "gold_id": "G-05-Q3",
+      "conversation_id": "G-05",
+      "start_seq_no": 8,
+      "end_seq_no": 11,
+      "title": "薪资谈判的区间与节奏",
+      "topic": "薪资沟通",
+      "primary_category_id": 6,
+      "acceptable_category_ids": [6, 7],
+      "note": "是否披露现薪属同一谈判主题。"
+    },
+    {
+      "gold_id": "G-05-Q4",
+      "conversation_id": "G-05",
+      "start_seq_no": 12,
+      "end_seq_no": 17,
+      "title": "英文自我介绍的三句式结构",
+      "topic": "英文表达",
+      "primary_category_id": 5,
+      "acceptable_category_ids": [5, 8],
+      "note": "从中文问答切到英文自我介绍，属主题切换；样例问句为英文（中英混排）。"
+    }
+  ]
+}

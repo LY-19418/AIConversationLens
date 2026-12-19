@@ -1,0 +1,223 @@
+{
+  "schema_version": "gold-room-0.1",
+  "source": "synthetic",
+  "conversation_id": "G-03",
+  "conversation_title": "React 状态与布局（构造会话）",
+  "shape": "multi-topic",
+  "platform": "deepseek",
+  "platform_conversation_id": "gold-G-03",
+  "url": "https://chat.deepseek.com/a/chat/s/gold-G-03",
+  "language_mix": "zh-en",
+  "tags": ["多主题", "含代码块", "长回答"],
+  "messages": [
+    {
+      "seq_no": 0,
+      "role": "user",
+      "content": "React 里两个兄弟组件要共享一个输入框的值，状态提升到什么层级比较合适？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m000",
+      "message_time": "2026-11-04T09:00:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 1,
+      "role": "assistant",
+      "content": "提到最近的共同父组件就够了，不要一上来就塞进全局 store。父组件持有 state，通过 props 下发值和回调，兄弟组件都只做展示。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m001",
+      "message_time": "2026-11-04T09:00:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 2,
+      "role": "user",
+      "content": "如果层级很深，中间组件一路透传 props 会不会很难维护？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m002",
+      "message_time": "2026-11-04T09:02:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 3,
+      "role": "assistant",
+      "content": "会。可以先看是否真的需要跨层：能合并的中间层先合并；确实跨多层再用 Context，并把 Context 拆小，避免任何一次输入都让整棵树重渲染。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m003",
+      "message_time": "2026-11-04T09:02:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 4,
+      "role": "user",
+      "content": "useEffect 里订阅了 window resize，组件卸载后还会触发回调，是不是忘了清理？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m004",
+      "message_time": "2026-11-04T09:05:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 5,
+      "role": "assistant",
+      "content": "典型是没写清理函数。订阅和取消必须成对出现：\n\n```tsx\nuseEffect(() => {\n  const onResize = () => setWidth(window.innerWidth);\n  window.addEventListener('resize', onResize);\n  return () => window.removeEventListener('resize', onResize);\n}, []);\n```\n\n依赖数组为空表示只订阅一次，清理函数在卸载时执行。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m005",
+      "message_time": "2026-11-04T09:05:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 6,
+      "role": "user",
+      "content": "那依赖数组里放 ref.current 会怎样？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m006",
+      "message_time": "2026-11-04T09:07:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 7,
+      "role": "assistant",
+      "content": "ref.current 不是响应式依赖，React 无法感知它的变化，放进去也不会按预期触发。要在 ref 变化时做副作用，通常改成回调 ref，或者把需要的值同步到 state。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m007",
+      "message_time": "2026-11-04T09:08:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 8,
+      "role": "user",
+      "content": "布局用 CSS Grid 还是 Flex，有没有一个简单的判断标准？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m008",
+      "message_time": "2026-11-04T09:11:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 9,
+      "role": "assistant",
+      "content": "先看「两个方向是否都要控制」。只需要沿一个方向排列、尺寸由内容决定，用 Flex 更省事；行和列都要对齐、需要二维网格，用 Grid。\n\n可以按这几步判断：第一，列表、工具栏、导航这类一维排列，Flex 足够；第二，卡片墙、仪表盘、表单两列布局，Grid 的 `grid-template-columns: repeat(auto-fill, minmax(240px, 1fr))` 一行就能自适应；第三，需要按行对齐、跨列合并，Flex 只能靠嵌套和固定宽度模拟，维护成本更高。\n\n两者也不冲突：外层用 Grid 划分区域，区域内部的按钮组用 Flex，是最常见的组合。真正要避免的是用 float 或绝对定位硬凑布局，那会让响应式断点变得难以维护。\n\n再给一个对照：如果布局关心的是「内容决定尺寸」，例如一排标签、一个面包屑、一组按钮，Flex 的 `flex: 0 1 auto` 就能自然伸缩；如果关心的是「容器决定尺寸」，例如后台的三栏工作区、左侧导航固定 240px、中间自适应、右侧预览 360px，Grid 的 `grid-template-columns: 240px minmax(0, 1fr) 360px` 一眼能看懂比例关系。\n\n还有一个容易忽略的点：Grid 的 `minmax(0, 1fr)` 不是可有可无的写法。默认的 `1fr` 等价于 `minmax(auto, 1fr)`，当子元素里有长代码块或不可断词时，最小内容宽度会把列撑破，出现横向滚动条。加上 `minmax(0, 1fr)` 再配合子元素的 `min-width: 0`，才能真正收住。\n\n最后一条经验：如果写完发现要给子元素加一堆 `flex-basis` 才能对齐，说明这个场景更像 Grid，早点换。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m009",
+      "message_time": "2026-11-04T09:11:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 10,
+      "role": "user",
+      "content": "auto-fill 和 auto-fit 有什么区别？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m010",
+      "message_time": "2026-11-04T09:13:30+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 11,
+      "role": "assistant",
+      "content": "auto-fill 会保留空轨道，auto-fit 会把空轨道折叠掉，让已有卡片撑满。卡片少又想铺满整行时用 auto-fit，想保持固定列宽时用 auto-fill。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m011",
+      "message_time": "2026-11-04T09:14:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 12,
+      "role": "user",
+      "content": "Vite 打包后 process.env 是 undefined，这是设计如此吗？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m012",
+      "message_time": "2026-11-04T09:17:00+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 13,
+      "role": "assistant",
+      "content": "是。Vite 在构建时做静态替换，浏览器里没有 process.env。要用 `import.meta.env.VITE_XXX`，并且只暴露以 VITE_ 开头的变量。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m013",
+      "message_time": "2026-11-04T09:17:40+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 14,
+      "role": "user",
+      "content": "那运行时才拿到的配置怎么办，比如部署到不同环境？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m014",
+      "message_time": "2026-11-04T09:19:10+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 15,
+      "role": "assistant",
+      "content": "构建期注入适合编译期常量；运行时配置放在 public 下的 JSON 或由后端接口下发。不要把密钥放进 VITE_ 变量，它会被打进前端产物。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m015",
+      "message_time": "2026-11-04T09:19:50+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 16,
+      "role": "user",
+      "content": "打包体积突然变大，一般从哪里开始查？",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m016",
+      "message_time": "2026-11-04T09:21:20+08:00",
+      "is_incomplete": false
+    },
+    {
+      "seq_no": 17,
+      "role": "assistant",
+      "content": "先在 build 输出里看最大的 chunk，再看是否整包引入了图表、编辑器这类库。按需引入、动态 import、拆分 vendor 通常能解决大部分问题。",
+      "content_format": "markdown",
+      "platform_message_id": "G03-m017",
+      "message_time": "2026-11-04T09:22:00+08:00",
+      "is_incomplete": false
+    }
+  ],
+  "mutations": [],
+  "questions": [
+    {
+      "gold_id": "G-03-Q1",
+      "conversation_id": "G-03",
+      "start_seq_no": 0,
+      "end_seq_no": 3,
+      "title": "React 组件状态提升的适用层级",
+      "topic": "状态提升",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1],
+      "note": "props 透传与 Context 取舍属于同一问题。"
+    },
+    {
+      "gold_id": "G-03-Q2",
+      "conversation_id": "G-03",
+      "start_seq_no": 4,
+      "end_seq_no": 7,
+      "title": "useEffect 清理函数与订阅泄漏",
+      "topic": "副作用清理",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1],
+      "note": "从订阅泄漏到 ref.current 依赖，围绕同一个 effect。"
+    },
+    {
+      "gold_id": "G-03-Q3",
+      "conversation_id": "G-03",
+      "start_seq_no": 8,
+      "end_seq_no": 11,
+      "title": "CSS Grid 与 Flex 的选型边界",
+      "topic": "布局选型",
+      "primary_category_id": 1,
+      "acceptable_category_ids": [1, 4],
+      "note": "主题从 React 切到 CSS 布局；auto-fill / auto-fit 是同一布局问题的追问。"
+    },
+    {
+      "gold_id": "G-03-Q4",
+      "conversation_id": "G-03",
+      "start_seq_no": 12,
+      "end_seq_no": 17,
+      "title": "Vite 构建时的环境变量替换",
+      "topic": "前端构建配置",
+      "primary_category_id": 4,
+      "acceptable_category_ids": [4, 1],
+      "note": "从布局切到构建工具，属明确主题切换；体积排查仍属同一工具链话题。"
+    }
+  ]
+}
